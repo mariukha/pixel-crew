@@ -1,52 +1,6 @@
-const $ = id => document.getElementById(id)
-const el = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children.filter(Boolean)); return e }
-const BUSY = ['think', 'read', 'write', 'run'], SHORT = { claude: 'Claude', gemini: 'Gemini', own: '' }
-const keep = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } }
-let made_up = typeof ALONE !== 'undefined', data = { agents: [], sessions: [], teams: [] }, shown = {}, teamId = null, chatId = null, talk = null, turns = new Map(), before = null
+let shown = {}, teamId = null, chatId = null, talk = null, turns = new Map(), before = null
 let picked = null, homes = false, search = '', renaming = null, ring = keep.get('ring') === 'yes', quietly
 
-// ---- what we know about a session
-const teamOf = s => s.team && data.teams.find(t => t.id === s.team.id)
-/** In a team that is at work, also when it is another one's turn. */
-const inTeam = s => ['working', 'waiting'].includes(teamOf(s)?.status)
-const tool = key => data.agents.find(a => a.key === key)
-const out = key => tool(key)?.spring?.find(r => r.left === 0)
-const clock = time => new Date(time).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
-const spent = ms => { const m = Math.floor(ms / 60_000); return m < 1 ? W.now : m < 60 ? m + W.min : Math.floor(m / 60) + W.hour }
-const since = time => { const text = spent(Date.now() - time); return text === W.now ? text : text + W.ago }
-/** In the room: everyone at work or stuck, and those who finished in the last half hour. */
-const present = s => !s.home && (inTeam(s) || s.state === 'ask' || BUSY.includes(s.state) || Date.now() - s.updated < (s.state === 'limit' ? 6 * 3_600_000 : 1_800_000))
-const sleeps = s => s.state === 'limit' || Boolean(out(s.agent) && s.state !== 'done')
-/** 0 waits for you, 1 works, 2 does not move, 3 finished, 4 at home */
-const group = s => !present(s) ? 4 : s.state === 'ask' ? 0 : sleeps(s) ? 2 : BUSY.includes(s.state) || inTeam(s) ? 1 : s.state === 'done' ? 3 : 2
-/** The name you gave, or the tool and the project. Several in one project are told apart by their work. */
-const twins = s => !s.team && data.sessions.some(o => o.id !== s.id && !o.name && o.agent === s.agent && o.project === s.project && present(o))
-const called = s => s.name || (s.team && `${W.roles[s.team.role]}, ${SHORT[s.agent] ?? tool(s.agent)?.name}`) || (twins(s) && s.title) || `${SHORT[s.agent] ?? tool(s.agent)?.name ?? s.agent}, ${s.project}`
-function speech(s, short) {
-  if (sleeps(s)) { const back = out(s.agent)?.resets ?? s.resets; return back ? (short ? W.nap : W.until) + clock(back) : W.limit }
-  if (s.state === 'done' && inTeam(s)) return W.waits_turn
-  if (s.state === 'think' || s.state === 'done') return W[s.state]
-  return s.detail ? say(s.detail) : W[s.state] ?? ''
-}
-/** Marks that only make sense when they are drawn. */
-const plain = text => String(text ?? '').replace(/```\w*\n?/g, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+ /gm, '').replace(/`([^`\n]+)`/g, '$1').trim()
-
-/** Agents change what they do many times a second. People would jump, so each keeps its act for a moment. */
-const acts = new Map()
-function calm_(s) {
-  const last = acts.get(s.id), now = Date.now()
-  if (last && BUSY.includes(last.state) && BUSY.includes(s.state) && now - last.at < 2500) return { ...s, state: last.state, detail: last.detail }
-  if (!last || last.state !== s.state || last.detail !== s.detail) acts.set(s.id, { state: s.state, detail: s.detail, at: now })
-  return s
-}
-
-// ---- the server
-async function send(what, body) {
-  if (made_up) return demo.send(what, body)
-  const r = await fetch(`/api/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json()
-  if (!r.ok) throw new Error(d.error)
-  return d
-}
 let turn = 0
 async function load() {
   const mine = ++turn
@@ -57,7 +11,19 @@ async function load() {
   } catch { if (mine === turn) empty(W.lost); return }
   if (mine !== turn) return // a newer answer is on its way
   data = { teams: [], invites: [], ...next, sessions: next.sessions.map(calm_) }
-  show(); post()
+  follow(); show(); post()
+}
+let dressed = null
+/** The look may have been changed in the notch, or in another window. */
+function follow() {
+  const now = JSON.stringify(data.look ?? null), first = dressed === null
+  if (now === dressed) return
+  // What was chosen in this browser before the server kept it, and its language, so that the notch speaks the same one
+  if (data.look && first && !made_up) for (const k of ['place', 'daily', 'sky', 'pet', 'language']) { let v = null; try { v = localStorage.getItem(k) } catch {} if (k === 'language') v ||= language; if (v && !(k in data.look)) keep.set(k, v) }
+  dressed = JSON.stringify(data.look ?? null); furnish()
+  const l = keep.get('language'); if (WORDS[l] && l !== language) { language = l; speak() }
+  // It was changed somewhere else while the choice is open here
+  if (!first && $('box').open && $('box').classList.contains('look')) { const top = $('box').querySelector('.shelf')?.scrollTop ?? 0; look(tab_); $('box').querySelector('.shelf').scrollTop = top }
 }
 function show() {
   const order = [...data.sessions].sort((a, b) => group(a) - group(b) || (group(a) === 1 ? a.turn - b.turn : b.updated - a.updated) || (a.id < b.id ? -1 : 1)), here = order.filter(present)
@@ -173,7 +139,6 @@ async function readTalk(s) {
   reading = false
 }
 /** What you wrote while it was at work goes out when it has finished. */
-const later = new Map(), idle = s => !s.chat?.on && s.state !== 'ask' && !BUSY.includes(s.state)
 function post() {
   for (const [id, text] of later) {
     const s = data.sessions.find(s => s.id === id)
@@ -270,7 +235,7 @@ $('write').onsubmit = e => {
     const to = callIn(words)
     if (to && tool(to)?.starts) { text.value = ''; notes_.delete(s.id); return pass(s.id, to, null, true) }
     text.value = ''; notes_.delete(s.id)
-    if (!idle(s)) { later.set(s.id, later.has(s.id) ? `${later.get(s.id)}\n\n${words}` : words); show(); return }
+    if (!idle(s)) { wait_(s, words); show(); return }
     $('write').children[1].disabled = true
     writeTo(s, words).then(ok => { if (!ok && chatId === s.id && !text.value) text.value = words })
     return
@@ -489,19 +454,12 @@ async function changes(s) {
 }
 
 // ---- the look: a place, costumes and a pet
-const named = x => x.name[{ en: 0, uk: 1, pl: 2 }[language]] ?? x.name[0]
-const today = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 60_000) / 86_400_000) }
-function furnish(id) {
-  const next = scene(id ?? (keep.get('daily') === 'yes' ? SCENES[today() * 7 % SCENES.length].id : keep.get('place')))
-  if (next !== place && !calm && data.sessions.length) wipe = .5
-  place = next; petKind = PETS[keep.get('pet')] ? keep.get('pet') : place.pet ?? 'cat'; sky = ['day', 'dusk', 'night'].includes(keep.get('sky')) ? keep.get('sky') : 'auto'
-  document.documentElement.style.setProperty('--h', place.hue)
-}
-wearOf = s => { const own = keep.get(`wear@${s.id}`) || keep.get(`wear:${s.agent}`); return WEARS[own] ? own : place.wear ?? null }
+let tab_ = 'places'
 function look(tab = 'places') {
+  tab_ = tab
   const s = data.sessions.find(s => s.id === chosenId), rest = data.agents.filter(a => data.sessions.some(x => x.agent === a.key))
-  const picture = (w, h, paint, x, on, choose) => { const c = el('canvas', { width: w, height: h }), b = el('button', { type: 'button', onclick: () => { choose(); show(); mark(b) } }, c, named(x)); paint(c); b.setAttribute('aria-pressed', on); return b }
-  const plain_ = (text, on, choose) => { const b = el('button', { type: 'button', className: 'any', textContent: text, onclick: () => { choose(); show(); mark(b) } }); b.setAttribute('aria-pressed', on); return b }
+  const picture = (w, h, paint, x, on, choose) => { const c = el('canvas', { width: w, height: h }), b = el('button', { type: 'button', onclick: () => { choose(); dressed = JSON.stringify(data.look ?? null); show(); mark(b) } }, c, named(x)); paint(c); b.setAttribute('aria-pressed', on); return b }
+  const plain_ = (text, on, choose) => { const b = el('button', { type: 'button', className: 'any', textContent: text, onclick: () => { choose(); dressed = JSON.stringify(data.look ?? null); show(); mark(b) } }); b.setAttribute('aria-pressed', on); return b }
   const mark = b => { for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b) }
   const whom = el('select', { ariaLabel: W.for_whom }, option('*', W.everyone), ...rest.map(a => option(a.key, W.all_of + a.name)), s && option('@', called(s)))
   const wearing = () => whom.value === '@' ? keep.get(`wear@${s.id}`) || '' : (whom.value === '*' ? rest.map(a => keep.get(`wear:${a.key}`) || '') : [keep.get(`wear:${whom.value}`) || '']).reduce((a, b) => a === b ? a : null)
@@ -530,7 +488,7 @@ function look(tab = 'places') {
 }
 function help() {
   const [first, signs, drag, keys] = W.guide, table = rows => el('dl', {}, ...rows.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })]))
-  dialog('Pixel Crew', el('p', { textContent: first }), table(signs), el('p', { textContent: drag }), table(keys), !made_up && el('p', { className: 'small' }, `${W.teach_note} `, el('button', { type: 'button', className: 'link', textContent: data.taught ? W.teach_off : W.teach, onclick: () => { close(); const yes = !data.taught; act(async () => { await send('teach', { yes }); if (yes) toast(W.taught) }) } })), el('button', { className: 'btn', textContent: W.ok, onclick: close }))
+  dialog('Pixel Crew', el('p', { textContent: first }), table(signs), el('p', { textContent: drag }), table(keys), !made_up && el('p', { className: 'small' }, `${W.teach_note} `, el('button', { type: 'button', className: 'link', textContent: data.taught ? W.teach_off : W.teach, onclick: () => { close(); const yes = !data.taught; act(async () => { await send('teach', { yes }); if (yes) toast(W.taught) }) } })), data.app && el('p', { className: 'small' }, `${W.login} `, el('button', { type: 'button', className: 'link', textContent: data.app.login ? W.login_off : W.login_on, onclick: () => { close(); const yes = !data.app.login; act(async () => { await send('login', { yes }); toast(yes ? W.login_yes : W.login_no) }) } })), el('button', { className: 'btn', textContent: W.ok, onclick: close }))
   keep.set('met', 'yes')
 }
 
@@ -626,6 +584,8 @@ load().then(() => {
   step(0); draw(); words()
   if (location.hash === '#still') return // for pictures
   if (!keep.get('met')) help()
+  const wanted = decodeURIComponent(location.hash.slice(1)) // the notch opens the page at one agent
+  if (wanted) { history.replaceState(null, '', location.pathname); wanted === 'new' ? create() : openChat(wanted) }
   setInterval(load, 1000); setInterval(() => { if (keep.get('daily') === 'yes') furnish() }, 60_000)
   let last = 0
   const frame = now => { const dt = Math.min(.1, (now - last) / 1000); if (dt >= 1 / 31) { last = now; step(dt); draw(); words() } requestAnimationFrame(frame) }

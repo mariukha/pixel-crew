@@ -18,7 +18,7 @@ export function writeJson(file, data) {
 export class Crew {
   constructor() {
     this.file = path.join(home(), 'crew.json')
-    this.data = { names: {}, home: {}, from: {}, ours: {}, answered: {}, ...readJson(this.file, {}) }
+    this.data = { names: {}, home: {}, from: {}, ours: {}, answered: {}, look: {}, ...readJson(this.file, {}) }
     this.expected = []
   }
   save() {
@@ -31,6 +31,7 @@ export class Crew {
   /** An agent who was started or written to from the page, so it has no window of its own. */
   ours(id) { if (!this.data.ours[id]) { this.data.ours[id] = true; this.save() } }
   windowed(id) { if (this.data.ours[id]) { delete this.data.ours[id]; this.save() } }
+  look(key, value) { if (value) this.data.look[key] = value; else delete this.data.look[key]; this.save() }
   answered(invite) { this.data.answered[invite] = true; this.save() }
 
   /** An agent started from the page has no session yet. It is known by its first words. */
