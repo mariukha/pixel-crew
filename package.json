@@ -1,0 +1,17 @@
+{
+  "name": "pixel-crew",
+  "version": "0.1.0",
+  "description": "Your coding agents as pixel people in one room",
+  "type": "module",
+  "bin": { "pixel-crew": "bin/pixel-crew.js" },
+  "files": ["bin", "src", "public"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/pixel-crew.js",
+    "demo": "node bin/pixel-crew.js --demo",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js"
+  },
+  "license": "MIT",
+  "author": "Maksym Mariukha"
+}
