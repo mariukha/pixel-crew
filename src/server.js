@@ -22,12 +22,13 @@ const same = (a, b) => { const [x, y] = [a, b].map(v => crypto.createHash('sha25
 const WORKS = ['think', 'read', 'write', 'run', 'ask']
 const fail = (code, text) => Object.assign(new Error(text), { code })
 
-export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }) } = {}) {
+export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }), app = {} } = {}) {
   if (teams) teams.left = agent => { const rows = watcher.view?.agents.find(a => a.key === agent)?.spring; return rows?.length ? Math.min(...rows.map(r => r.left)) : null }
-  const orders = actions(watcher, terminal, show, teams, talks, window)
+  const orders = actions(watcher, terminal, show, teams, talks, window, app)
+  let notchSeen = 0
   const server = http.createServer(async (req, res) => {
     const send = (code, body, type = 'application/json', more = {}) => {
-      res.writeHead(code, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', ...more })
+      res.writeHead(code, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', ...more })
       res.end(type === 'application/json' ? JSON.stringify(body) : body)
     }
     try {
@@ -35,15 +36,16 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
       const { port } = server.address(), here = [`localhost:${port}`, `127.0.0.1:${port}`]
       if (!here.includes(req.headers.host)) return send(403, { error: 'This page answers only on this computer' })
       const url = new URL(req.url, 'http://localhost'), cookie = `crew${port}`
-      if (url.pathname === '/api/hello') return send(200, { app: 'pixel-crew' })
-      if (key && url.searchParams.has('key') && same(url.searchParams.get('key'), key)) return send(302, '', 'text/plain', { location: '/', 'set-cookie': `${cookie}=${key}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` })
+      if (url.pathname === '/api/hello') return send(200, { app: 'pixel-crew', notch: Boolean(app.notch) || Date.now() - notchSeen < 15_000 })
+      if (key && url.searchParams.has('key') && same(url.searchParams.get('key'), key)) return send(302, '', 'text/plain', { location: url.pathname === '/notch.html' ? `/notch.html?w=${Number(url.searchParams.get('w') ?? 185) || 0}&h=${+url.searchParams.get('h') || 32}` : '/', 'set-cookie': `${cookie}=${key}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` })
       if (key && !same(req.headers.cookie?.match(new RegExp(`(?:^|; )${cookie}=(\\w+)`))?.[1], key)) return send(403, 'This page needs its key. Run pixel-crew once more, and it will open by itself.', 'text/plain')
 
-      if (req.method === 'GET' && url.pathname === '/api/state') return send(200, demo ? { demo: true } : together(watcher, teams, models, talks))
+      if (/\/notch\.html/.test(req.headers.referer ?? '')) notchSeen = Date.now()
+      if (req.method === 'GET' && url.pathname === '/api/state') return send(200, demo ? { demo: true } : together(watcher, teams, models, talks, app))
       if (req.method === 'POST') {
         if (!here.some(h => req.headers.origin === `http://${h}`) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return send(403, { error: 'Not from this page' })
         const order = url.pathname.match(/^\/api\/(\w+)$/)?.[1]
-        if (demo || !Object.hasOwn(orders, order ?? '')) return send(404, { error: 'Not found' })
+        if ((demo && !['page', 'quit'].includes(order)) || !Object.hasOwn(orders, order ?? '')) return send(404, { error: 'Not found' })
         return send(200, await orders[order](await readBody(req)))
       }
       if (req.method !== 'GET') return send(405, { error: 'Not allowed' })
@@ -57,9 +59,9 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
 }
 
 /** The room together with the teams: who has which role, and which team waits for you. */
-function together(watcher, teams, models, talks) {
+function together(watcher, teams, models, talks, app) {
   const view = watcher.look(), of = new Map(view.sessions.map(s => [s.id, teams.of(s.id)]))
-  return { ...view, taught: taught(), invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
+  return { ...view, app: app.login ? { login: app.login() } : null, look: watcher.crew.data.look, taught: taught(), invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
     const full = watcher.find(v.id), s = { ...v, chat: talks.view(v.id), ...WORKS.includes(v.state) && full && talks.over(full) && { state: 'stopped', detail: '' } }, place = of.get(s.id)
     if (!place) return s
     const { team: t, role } = place, before = t.talk.findLast(m => t.roles[m.who] && m.who !== role), r = before && t.roles[before.who]
@@ -74,7 +76,7 @@ function invites(watcher) {
   return view.sessions.flatMap(v => (watcher.find(v.id)?.invites ?? []).filter(i => i.at > old && !watcher.crew.data.answered[i.id]).slice(-3).map(i => ({ id: i.id, session: v.id, to: i.to, text: i.text }))).slice(0, 10)
 }
 
-function actions(watcher, terminal, show, teams, talks, window) {
+function actions(watcher, terminal, show, teams, talks, window, app) {
   const find = id => {
     watcher.look()
     const s = watcher.find(id)
@@ -131,6 +133,17 @@ function actions(watcher, terminal, show, teams, talks, window) {
       return { did: 'sent' }
     },
     async changes({ session }) { const s = find(session); return { files: s.cwd && s.files.length ? await uncommitted(s.cwd, s.files) : [] } },
+    async look({ key, value }) {
+      if (typeof key !== 'string' || typeof value !== 'string' || !/^(place|daily|sky|pet|language|teach|wear[:@][\w:.-]{1,100})$/.test(key) || value.length > 30) throw fail(400, 'Not a look')
+      watcher.crew.look(key, value); return {}
+    },
+    /** The notch asks for the whole page, or to end the program. */
+    async page({ session }) { app.page?.(typeof session === 'string' && (session === 'new' || watcher.find(session)) ? session : ''); return {} },
+    async login({ yes }) { if (!app.login) throw fail(400, 'Only the app for a Mac can do this'); app.login(Boolean(yes)); return {} },
+    async quit({ force }) {
+      if (!force && (talks.running.size || teams?.running.size)) throw fail(409, 'Agents are at work')
+      setTimeout(() => app.quit?.(), 100); return {}
+    },
     async hush({ session }) { talks.stop(session); return {} },
     async refuse({ invite }) { if (typeof invite === 'string') watcher.crew.answered(invite); return {} },
     async teach({ yes }) { yes ? teach() : forget(); return {} },

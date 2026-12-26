@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { pageKey } from '../src/crew.js'
 import { tell } from '../src/readers/own.js'
+import { atLogin, isApp, makeApp, showNotch } from '../src/app.js'
 import { serve } from '../src/server.js'
 import { forget, teach } from '../src/teach.js'
 import { Teams } from '../src/team.js'
@@ -11,6 +12,8 @@ import { Watcher } from '../src/watch.js'
 const HELP = `pixel-crew: your coding agents as pixel people in one room
 
   pixel-crew                 open the room
+  pixel-crew app             Mac: make the app that lives in the notch, and open it
+  pixel-crew notch           Mac: only show it in the notch, without making an app
   pixel-crew check           what was found on this computer, without any texts
   pixel-crew tell <name> <state> [words]
                              show any other agent or script in the room
@@ -32,7 +35,7 @@ try {
 } catch (e) { stop(`${e.message}\n\n${HELP}`) }
 const hours = Number(values.hours), port = Number(values.port), [job, ...rest] = positionals
 if (values.help) { console.log(HELP); process.exit() }
-if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'invite', 'teach', 'forget'].includes(job))) stop(HELP)
+if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'invite', 'teach', 'forget', 'app', 'notch'].includes(job))) stop(HELP)
 
 if (job === 'tell') {
   try { tell(rest[0], rest[1], rest.slice(2).join(' ')) } catch (e) { stop(e.message) }
@@ -50,24 +53,46 @@ else if (job === 'check') {
     for (const s of mine) count[s.state] = (count[s.state] ?? 0) + 1
     console.log(`${a.name}: ${mine.length} in the last ${hours} hours. ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join(', ')}${w.bad[a.key] ? `. Lines not understood: ${w.bad[a.key]}` : ''}`)
   }
+} else if (job === 'app') {
+  if (process.platform !== 'darwin') stop('The app is only for a Mac. Run pixel-crew without a word to open the page.')
+  // An older one in the notch makes way for the new one
+  const root = `http://localhost:${port}`, old = await fetch(`${root}/api/hello`, { signal: AbortSignal.timeout(2000) }).then(r => r.json()).catch(() => ({}))
+  if (old.app === 'pixel-crew' && old.notch) {
+    await fetch(`${root}/api/quit`, { method: 'POST', headers: { origin: root, cookie: `crew${port}=${pageKey()}`, 'content-type': 'application/json' }, body: '{}' }).then(r => { if (r.status === 409) stop('Agents are at work in the app that is open. Quit it when they have finished, then try again.') }, () => {})
+    await new Promise(ok => setTimeout(ok, 1500))
+  }
+  const file = makeApp()
+  spawn('open', [file], { stdio: 'ignore' })
+  console.log(`The app is here: ${file}\nIt lives in the notch at the top of the screen. You can close this window.`)
 } else {
-  const key = pageKey(), open = url => {
-    if (!values['no-open']) {
+  if (job === 'notch' && process.platform !== 'darwin') stop('There is no notch here. Run pixel-crew without a word to open the page.')
+  const key = pageKey(), open = (url, now) => {
+    if (now || !values['no-open']) {
       const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]]
       spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
     }
   }
   try {
-    const teams = values.demo ? null : new Teams(), server = await serve({ port, hours, demo: values.demo, key, teams }), url = `http://localhost:${server.address().port}/?key=${key}`
-    console.log(`Pixel Crew is at ${url}\nLeave this window open. Press Ctrl+C to stop.`)
+    const teams = values.demo ? null : new Teams(), app = {}, server = await serve({ port, hours, demo: values.demo, key, teams, app }), url = `http://localhost:${server.address().port}/?key=${key}`
+    console.log(isApp ? `Started ${new Date().toISOString()}` : `Pixel Crew is at ${url}\nLeave this window open. Press Ctrl+C to stop.`)
+    if (isApp && atLogin()) atLogin(true) // the app may have been moved
     // The teams end together with the room
-    for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { server.emit('close'); process.exit() })
-    open(url)
+    const end = () => { notch?.kill(); server.emit('close'); process.exit() }
+    let notch
+    app.page = session => open(session ? `${url}#${encodeURIComponent(session)}` : url, true); app.quit = end; app.login = isApp ? atLogin : undefined
+    for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, end)
+    app.notch = job === 'notch'
+    if (job !== 'notch') open(url)
+    else {
+      // The agents work on when only the window has failed, so it is opened again
+      let left = 3
+      const show = () => { const began = Date.now(); notch = showNotch(server.address().port, key); notch.on('close', () => { notch = null; if (Date.now() - began > 60_000) left = 3; if (left-- > 0) setTimeout(show, 1000); else { console.log('The notch did not open, so here is the page.'); open(url) } }) }
+      show()
+    }
   } catch (e) {
     if (e.code !== 'EADDRINUSE') stop(e.message)
     const ours = await fetch(`http://localhost:${port}/api/hello`, { signal: AbortSignal.timeout(2000) }).then(r => r.json()).then(d => d.app === 'pixel-crew').catch(() => false)
     if (!ours) stop(`Another program uses port ${port}. Pick a different one, for example --port ${port + 1}.`)
-    console.log('Pixel Crew is already running. Opening its page.')
-    open(`http://localhost:${port}/?key=${key}`)
+    if (job === 'notch') { const now = await fetch(`http://localhost:${port}/api/hello`).then(r => r.json()); if (now.notch) { console.log('It is already in the notch.'); process.exit() } showNotch(port, key).on('close', () => process.exit()) } else { console.log('Pixel Crew is already running. Opening its page.'); open(`http://localhost:${port}/?key=${key}`) }
   }
 }

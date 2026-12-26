@@ -18,7 +18,17 @@ node bin/pixel-crew.js --demo   made-up ones
 node bin/pixel-crew.js check    what was found, in a few lines
 ```
 
-On a Mac you can double-click `start.command`. If it already runs, starting it again just opens the page. To look around without starting anything, open `demo.html`.
+If it already runs, starting it again just opens the page. To look around without starting anything, open `demo.html`.
+
+## In the notch of a Mac
+
+![Three agents in the notch, and one of them waits for an answer](notch.png)
+
+![The room opened from the notch, with a row of agents and a talk with one of them](notch-open.png)
+
+Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. Pick an agent from the row below it, read the talk and answer. *Look* changes the place, costumes and pets, and the page shows the same a second later. On a screen without a notch it hangs at the top in the middle.
+
+Nothing is compiled or downloaded. It asks once whether to start together with your Mac. A message to an agent at work goes out when it has finished. After an update of Pixel Crew, make the app again.
 
 ## What you can do
 
@@ -68,7 +78,7 @@ On the page an agent cannot ask for permission. It changes files, and runs comma
 
 Write "create a Codex and hand everything over to it" in the talk on the page, and the window for passing work opens. No agent is asked, so it costs nothing.
 
-To say the same in a terminal, teach your agents first: `node bin/pixel-crew.js teach`, or the link in *Help*. It puts one small file into the skills folder of Claude Code, Codex and Gemini CLI, and `forget` removes it. The agent then asks, and the newcomer waits at the door until you let it in. When it has finished, one button sends its answer back to the one who called.
+Your agents can also do it themselves, in a terminal or anywhere else, once you teach them in *Help*. The newcomer waits at the door until you let it in. When it has finished, one button sends its answer back to the one who called.
 
 ## Limits
 
