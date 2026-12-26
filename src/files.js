@@ -1,8 +1,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-/** Files under a folder that changed since a moment. */
+const seen = new Map()
+/**
+ * Files under a folder that changed since a moment. Long histories have thousands of files. When it takes long to go
+ * through them, that is done every five seconds, and in between only the files that were found are looked at.
+ */
 export function list(root, depth, wanted, since) {
+  const key = `${root}\n${wanted}`, last = seen.get(key), now = Date.now()
+  if (last && last.took > 25 && now - last.at < 5000 && now >= last.at) return last.found.flatMap(f => { try { const { mtimeMs, size } = fs.statSync(f.file); return mtimeMs >= since ? [{ file: f.file, mtimeMs, size }] : [] } catch { return [] } })
+  const found = all(root, depth, wanted, since)
+  seen.set(key, { found, at: now, took: Date.now() - now })
+  return found
+}
+function all(root, depth, wanted, since) {
   const found = []
   const walk = (dir, left) => {
     let entries

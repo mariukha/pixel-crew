@@ -8,6 +8,7 @@ import { uncommitted } from './changes.js'
 import { inFolder, saveBrief, START, startCommand, wholeTalk, writeBrief } from './brief.js'
 import { openTerminal } from './terminal.js'
 import { clean, EFFORTS, Models } from './models.js'
+import { mateText } from './mates.js'
 import { settle } from './session.js'
 import { Talks } from './talks.js'
 import { forget, taught, teach } from './teach.js'
@@ -144,6 +145,8 @@ function actions(watcher, terminal, show, teams, talks, window, app) {
       if (!force && (talks.running.size || teams?.running.size)) throw fail(409, 'Agents are at work')
       setTimeout(() => app.quit?.(), 100); return {}
     },
+    /** What an agent may read about another one. */
+    async mate({ session }) { const s = find(session); return { text: await mateText(s) } },
     async hush({ session }) { talks.stop(session); return {} },
     async refuse({ invite }) { if (typeof invite === 'string') watcher.crew.answered(invite); return {} },
     async teach({ yes }) { yes ? teach() : forget(); return {} },

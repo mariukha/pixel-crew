@@ -5,7 +5,8 @@ import { pageKey } from '../src/crew.js'
 import { tell } from '../src/readers/own.js'
 import { atLogin, isApp, makeApp, showNotch } from '../src/app.js'
 import { serve } from '../src/server.js'
-import { forget, teach } from '../src/teach.js'
+import { forget, refresh, teach } from '../src/teach.js'
+import { readOther, whoIsHere } from '../src/mates.js'
 import { Teams } from '../src/team.js'
 import { Watcher } from '../src/watch.js'
 
@@ -19,6 +20,8 @@ const HELP = `pixel-crew: your coding agents as pixel people in one room
                              show any other agent or script in the room
                              states: think read write run ask done limit error stopped
 
+  pixel-crew crew            for agents: who else is at work here, and on what
+  pixel-crew read <name>     for agents: what another one was asked, said and changed
   pixel-crew invite <tool> <text>
                              an agent asks you to let another one in
   pixel-crew teach           teach the agents that command (forget: undo it)
@@ -35,7 +38,7 @@ try {
 } catch (e) { stop(`${e.message}\n\n${HELP}`) }
 const hours = Number(values.hours), port = Number(values.port), [job, ...rest] = positionals
 if (values.help) { console.log(HELP); process.exit() }
-if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'invite', 'teach', 'forget', 'app', 'notch'].includes(job))) stop(HELP)
+if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'crew', 'read', 'invite', 'teach', 'forget', 'app', 'notch'].includes(job))) stop(HELP)
 
 if (job === 'tell') {
   try { tell(rest[0], rest[1], rest.slice(2).join(' ')) } catch (e) { stop(e.message) }
@@ -43,6 +46,9 @@ if (job === 'tell') {
   // Nothing is done here. Pixel Crew sees this command in the log of the agent, so it knows who asked
   if (!['claude', 'codex', 'gemini', 'antigravity', 'agy'].includes(rest[0]) || !rest[1]) stop('Say whom and why: pixel-crew invite codex "what it should do"')
   console.log('Asked. The user will let the new agent in on the page of Pixel Crew. Do not wait for it.')
+} else if (job === 'crew' || job === 'read') {
+  try { console.log(job === 'crew' ? await whoIsHere(port) : await readOther(rest.join(' '), port)) } catch (e) { stop(e.message) }
+  process.exit()
 } else if (job === 'teach') console.log(`Written:\n${teach().join('\n')}`)
 else if (job === 'forget') { forget(); console.log('Removed.') }
 else if (job === 'check') {
@@ -75,7 +81,7 @@ else if (job === 'check') {
   try {
     const teams = values.demo ? null : new Teams(), app = {}, server = await serve({ port, hours, demo: values.demo, key, teams, app }), url = `http://localhost:${server.address().port}/?key=${key}`
     console.log(isApp ? `Started ${new Date().toISOString()}` : `Pixel Crew is at ${url}\nLeave this window open. Press Ctrl+C to stop.`)
-    if (isApp && atLogin()) atLogin(true) // the app may have been moved
+    refresh(); if (isApp && atLogin()) atLogin(true) // the app may have been moved
     // The teams end together with the room
     const end = () => { notch?.kill(); server.emit('close'); process.exit() }
     let notch

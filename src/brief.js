@@ -12,9 +12,10 @@ const SECRETS = [
   /\b(sk|pk|rk)[-_][A-Za-z0-9_-]{16,}/g, /\bgh[pousr]_[A-Za-z0-9]{20,}/g, /\bgithub_pat_\w{20,}/g, /\bAKIA[0-9A-Z]{16}\b/g,
   /\bAIza[\w-]{30,}/g, /\bxox[abprs]-[\w-]{10,}/g, /\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+  /(\w+:\/\/[^\s:/@]+:)[^\s@/]{3,}(?=@)/g, /(\bBearer\s+)[\w.~+/=-]{16,}/gi,
   /((?:password|passwd|secret|token|api_?key)["']?\s*[=:]\s*["']?)[^\s"']{6,}/gi,
 ]
-export const hideSecrets = text => SECRETS.reduce((t, r) => t.replace(r, (m, keep) => (/[=:]/.test(String(keep)) ? keep : '') + '[hidden]'), text)
+export const hideSecrets = text => SECRETS.reduce((t, r) => t.replace(r, (m, keep) => (/[=:]|bearer/i.test(String(keep)) ? keep : '') + '[hidden]'), text)
 
 const cut = (text, max) => text.length > max ? text.slice(0, max).trimEnd() + '\n[cut here]' : text
 const quote = text => text.split('\n').map(l => `> ${l}`).join('\n')

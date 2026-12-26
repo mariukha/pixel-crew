@@ -2,12 +2,14 @@
 // The agent keeps its own session between turns, so it remembers all it did and heard.
 import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flags } from './models.js'
 
-// The one command that is always fine: it only asks you to let another agent in
-const INVITE = `Bash(node "${path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'pixel-crew.js')}" invite:*)`
+// The commands that are always fine: they ask you to let another agent in, or tell what the others do
+const OURS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'pixel-crew.js')
+const INVITE = ['invite', 'crew', 'read'].map(c => `Bash(node "${OURS}" ${c}:*)`).join(',')
 const win = process.platform === 'win32'
 const json = text => { try { return JSON.parse(text) } catch { return null } }
 const objects = out => out.split('\n').map(json).filter(Boolean)
@@ -87,7 +89,7 @@ export function turn(agent, options, prompt) {
     })
     child.stderr.setEncoding('utf8').on('data', d => { err = (err + d).slice(-4000) })
     child.stdin.on('error', () => {}).end(silent ? '' : prompt)
-    child.on('error', e => end({ error: e.code === 'ENOENT' ? `The command ${tool.bin} was not found` : e.message }))
+    child.on('error', e => end({ error: options.cwd && !fs.existsSync(options.cwd) ? `The folder is gone: ${options.cwd}` : e.code === 'ENOENT' ? `The command ${tool.bin} was not found` : e.message }))
     child.on('close', code => {
       const got = tool.read(out), text = got.text?.trim(), session = got.session ?? undefined
       if (stopped) return end({ stopped: true, ...session && { session } })

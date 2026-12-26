@@ -95,7 +95,7 @@ const base = file => String(file ?? '').split(/[\\/]/).pop()
 
 /** An agent calls another one with the command `pixel-crew invite codex "text"`. The log tells us who called, and it needs no rights. */
 export function inviteIn(command) {
-  const m = command.match(/^(?:\S*node(?:\.exe)?\s+)?(?:"[^"\n]*pixel-crew(?:\.js)?"|'[^'\n]*pixel-crew(?:\.js)?'|\S*pixel-crew(?:\.js)?)\s+invite\s+(claude|codex|gemini|antigravity|agy)\b\s*([\s\S]*)$/)
+  const m = command.match(/^(?:cd\s+(?:"[^"]*"|'[^']*'|\S+)\s*(?:&&|;)\s*)?(?:\S*node(?:\.exe)?\s+)?(?:"[^"\n]*pixel-crew(?:\.js)?"|'[^'\n]*pixel-crew(?:\.js)?'|\S*pixel-crew(?:\.js)?)\s+invite\s+(claude|codex|gemini|antigravity|agy)\b\s*([\s\S]*)$/)
   if (!m) return null
   const text = m[2].trim(), q = text[0]
   const said = q === '"' ? text.slice(1).replace(/"[^"]*$/, '').replace(/\\(["$`\\])/g, '$1') : q === "'" ? text.slice(1).replace(/'[^']*$/, '').replaceAll(`'\\''`, "'") : text

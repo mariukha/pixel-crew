@@ -78,7 +78,23 @@ On the page an agent cannot ask for permission. It changes files, and runs comma
 
 Write "create a Codex and hand everything over to it" in the talk on the page, and the window for passing work opens. No agent is asked, so it costs nothing.
 
-Your agents can also do it themselves, in a terminal or anywhere else, once you teach them in *Help*. The newcomer waits at the door until you let it in. When it has finished, one button sends its answer back to the one who called.
+Your agents can also do it themselves, in a terminal or anywhere else, once they have the skill below. The newcomer waits at the door until you let it in. When it has finished, one button sends its answer back to the one who called.
+
+## A skill for your agents
+
+With it you can say to any agent "see what Codex did", "who else works here?" or "hand this over to Gemini". The agent then runs one of three short commands:
+
+```
+pixel-crew crew            who else is at work, where, and on which files
+pixel-crew read <name>     what another one was asked, said and changed
+pixel-crew invite <tool>   ask you to let a new one in
+```
+
+The app in the notch asks once whether to teach them. Otherwise use the link in *Help*, or `node bin/pixel-crew.js teach`. It puts one small file into the skills folder of Claude Code, Codex, Gemini CLI and Antigravity, those that you use, and `forget` removes it.
+
+It is a skill and not an MCP server on purpose. The tools of a server are described in every talk and use your limits all the time. A skill adds two lines, and the rest is read only when it is needed. No agent waits for another or asks again and again.
+
+What one agent reads about another goes to its own company's model, as when you hand work over. Keys and passwords that Pixel Crew recognises are hidden.
 
 ## Limits
 
