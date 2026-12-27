@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flags } from './models.js'
+import { forWindows } from './win.js'
 
 // The commands that are always fine: they ask you to let another agent in, or tell what the others do
 const OURS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'pixel-crew.js')
@@ -76,7 +77,8 @@ export function turn(agent, options, prompt) {
   }
   const answer = new Promise(ok => {
     let out = '', err = ''
-    child = spawn(tool.bin, args, { cwd: options.cwd, env, detached: !win, shell: win && agent !== 'antigravity', stdio: ['pipe', 'pipe', 'pipe'] })
+    const [bin, list, more] = win ? forWindows(tool.bin, args, env) : [tool.bin, args, {}]
+    child = spawn(bin, list, { cwd: options.cwd, env, detached: !win, windowsHide: true, ...more, stdio: ['pipe', 'pipe', 'pipe'] })
     const end = r => { clearTimeout(limit); ok({ session: options.session ?? id ?? null, ...r }) }
     const limit = setTimeout(() => { err = 'It worked for an hour without an answer and was stopped'; stop(); stopped = false }, options.time ?? 3_600_000)
     if (id) options.begun?.(id)

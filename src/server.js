@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { uncommitted } from './changes.js'
-import { inFolder, saveBrief, START, startCommand, wholeTalk, writeBrief } from './brief.js'
+import { firstWords, inFolder, saveBrief, START, startCommand, wholeTalk, writeBrief } from './brief.js'
 import { openTerminal } from './terminal.js'
 import { clean, EFFORTS, Models } from './models.js'
 import { chooseFolder } from './folder.js'
@@ -92,8 +92,8 @@ function actions(watcher, terminal, show, teams, talks, window, app, choose) {
       await talks.begin(agent, cwd, text, clean(how), commands)
       return { said: true }
     }
-    const command = startCommand(agent, cwd, saveBrief(text, path.basename(cwd || 'work')), process.platform, clean(how))
-    watcher.crew.expect(agent, more.note ?? text, more)
+    const file = saveBrief(text, path.basename(cwd || 'work')), command = startCommand(agent, cwd, file, process.platform, clean(how))
+    watcher.crew.expect(agent, firstWords(file) ?? more.note ?? text, more)
     return { command, opened: await terminal(command) }
   }
   const folder = cwd => {

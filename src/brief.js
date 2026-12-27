@@ -57,9 +57,12 @@ export const START = { claude: 'claude', codex: 'codex', gemini: 'gemini -i', an
 const sh = text => `'${text.replaceAll("'", "'\\''")}'`
 const ps = text => `'${text.replaceAll("'", "''")}'`
 
+/** What an agent started in a terminal hears first. Its session is known by these words. */
+export const firstWords = (file, platform = process.platform) => platform === 'win32' ? `Read the file ${file} and do what it says` : null
 export function startCommand(agent, cwd, file, platform = process.platform, how = {}) {
   const [bin, ...rest] = START[agent].split(' '), start = [bin, ...flags(agent, how).map(f => /^[\w.=-]+$/.test(f) ? f : platform === 'win32' ? ps(f) : sh(f)), ...rest].join(' ')
-  if (platform === 'win32') return `${cwd ? `cd ${ps(cwd)}; ` : ''}${start} (Get-Content -Raw ${ps(file)})`
+  // PowerShell loses quotes and foreign letters on the way to a program, so there the agent reads the file itself
+  if (platform === 'win32') return `${cwd ? `cd ${ps(cwd)}; ` : ''}${start} ${ps(firstWords(file, platform))}`
   return `${cwd ? `cd ${sh(cwd)} && ` : ''}${start} "$(cat ${sh(file)})"`
 }
 

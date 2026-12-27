@@ -118,7 +118,7 @@ test('the whole conversation is kept once, in order, without keys', () => {
 test('the command survives quotes in names', () => {
   assert.equal(startCommand('gemini', '', '/b.md', 'linux', { model: 'g-1' }), `gemini -m g-1 -i "$(cat '/b.md')"`)
   assert.equal(startCommand('codex', "/w/it's", '/b.md', 'linux'), `cd '/w/it'\\''s' && codex "$(cat '/b.md')"`)
-  assert.equal(startCommand('claude', 'C:\\w', 'C:\\b.md', 'win32'), `cd 'C:\\w'; claude (Get-Content -Raw 'C:\\b.md')`)
+  assert.equal(startCommand('claude', 'C:\\w', 'C:\\b.md', 'win32'), `cd 'C:\\w'; claude 'Read the file C:\\b.md and do what it says'`)
 })
 
 test('the watcher follows a growing file and waits for whole lines', () => {

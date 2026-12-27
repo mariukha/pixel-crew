@@ -8,6 +8,7 @@ import { uncommitted } from '../src/changes.js'
 import { question, Teams, verdict } from '../src/team.js'
 import { clean, flags, readAgy, readCodex, readGemini } from '../src/models.js'
 import { turn } from '../src/turn.js'
+import { forWindows } from '../src/win.js'
 
 process.env.PIXEL_CREW_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-'))
 
@@ -153,16 +154,19 @@ test('the lists of models are read from what the tools print', () => {
   assert.deepEqual(readGemini('Available Gemini Models:\n\nauto (Auto)\n  Description: x\n\ngemini-9 (gemini-9)\n  Context limit: 1').map(m => m.id), ['auto', 'gemini-9'])
   assert.deepEqual(readAgy('Available models:\ngemini-3.8-flash-high\n* claude-sonnet-9  Claude\n').map(m => [m.id, m.efforts.length]), [['gemini-3.8-flash-high', 0], ['claude-sonnet-9', 3]])
 })
-test('a turn: the message goes in, the answer, the session or the reason come out', { skip: process.platform === 'win32' }, async () => {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'bin-')), old = process.env.PATH
-  const put = (name, js) => fs.writeFileSync(path.join(bin, name), `#!${process.execPath}\nlet i='';process.stdin.on('data',d=>i+=d).on('end',()=>{${js}})\n`, { mode: 0o755 })
-  put('claude', `console.log(JSON.stringify({type:'result',subtype:'success',is_error:false,result:'heard '+i+' '+process.argv.includes('--resume'),session_id:'s1'}))`)
+test('a turn: the message goes in, the answer, the session or the reason come out', async () => {
+  const win = process.platform === 'win32', bin = fs.mkdtempSync(path.join(os.tmpdir(), 'bin-')), old = process.env.PATH
+  const put = (name, js) => {
+    if (win) fs.writeFileSync(path.join(bin, `${name}.cmd`), `@ECHO off\r\n"${process.execPath}" "%~dp0\\${name}" %*\r\n`) // as npm does it
+    fs.writeFileSync(path.join(bin, name), `#!${process.execPath}\nlet i='';process.stdin.on('data',d=>i+=d).on('end',()=>{${js}})\n`, { mode: 0o755 })
+  }
+  put('claude', `console.log(JSON.stringify({type:'result',subtype:'success',is_error:false,result:'heard '+i+' '+process.argv.includes('--resume')+' '+(process.argv.at(-1).match(/Bash\\(node "[^"]+" invite:\\*\\)/)?'quotes':process.argv.at(-1)),session_id:'s1'}))`)
   put('codex', `console.log('{"type":"thread.started","thread_id":"t1"}');console.log(JSON.stringify({type:'turn.failed',error:{message:'limit'}}));process.exitCode=1`)
   put('gemini', `setInterval(()=>{},1000)`)
-  process.env.PATH = `${bin}:${old}`
+  process.env.PATH = `${bin}${path.delimiter}${old}`
   try {
     const o = { cwd: bin, write: true }
-    assert.deepEqual(await turn('claude', { ...o, session: 's1' }, 'привіт').answer, { session: 's1', text: 'heard привіт true', error: null })
+    assert.deepEqual(await turn('claude', { ...o, session: 's1' }, 'привіт').answer, { session: 's1', text: 'heard привіт true quotes', error: null })
     const c = await turn('codex', o, 'x').answer
     assert.deepEqual([c.session, c.error], ['t1', 'limit'])
     const g = turn('gemini', o, 'x'); setTimeout(g.stop, 200)
@@ -180,4 +184,13 @@ test('the changes that are not committed yet, also in new files, and only in the
   assert.match(found[0].text, /^\+the user was here$/m); assert.equal(found[1].text, '+hello')
   assert.match(run('status', '--porcelain'), /\?\? "?new one/)
   assert.equal(await uncommitted(fs.mkdtempSync(path.join(os.tmpdir(), 'no-')), ['a']), null)
+})
+test('on Windows a batch file gets its arguments as they are', () => {
+  const there = f => f === 'C:\\npm\\codex.cmd' || f === 'C:\\bin\\claude.exe', env = { Path: 'C:\\bin;C:\\npm', ComSpec: 'cmd' }
+  assert.deepEqual(forWindows('claude', ['a "b"'], env, there), ['C:\\bin\\claude.exe', ['a "b"'], {}])
+  const [cmd, args, more] = forWindows('codex', ['', 'a&b "c"\\'], env, there)
+  assert.equal(cmd, 'cmd'); assert.equal(more.windowsVerbatimArguments, true)
+  const once = t => t.replace(/\^(.)/g, '$1')
+  assert.equal(once(once(args[3].slice(1, -1))), 'C:\\npm\\codex.cmd "" "a&b \\"c\\"\\\\"')
+  assert.equal(forWindows('gemini', [], env, there)[0], 'gemini')
 })
