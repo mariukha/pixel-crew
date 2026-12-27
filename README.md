@@ -136,7 +136,7 @@ States: `think` `read` `write` `run` `ask` `done` `limit` `error` `stopped`. Tel
 
 ## Good to know
 
-- Tried with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 on Linux. Teams with Antigravity follow its documentation and are not tried yet. Nobody has worked with it on Windows yet.
+- Tried with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 on Linux. Teams with Antigravity follow its documentation and are not tried yet. The tests also run on macOS and Windows, but nobody has worked with it on Windows yet.
 - Everything stays on your computer. The page answers only on `localhost` and only with the key from the link in the terminal. Names, notes and the key are kept in `~/.pixel-crew`.
 - Codex and Antigravity show how much limit is left, for the next hours and for the week, each with its own bar. Claude Code and Gemini CLI write it down only once it is used up.
 - Without the hook, agents do not tell that they wait for permission. If an edit hangs for 12 seconds, the person says that he is *probably* waiting for you.

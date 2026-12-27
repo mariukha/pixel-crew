@@ -34,7 +34,8 @@ function actors(script, cwd) {
   }
   return { take, heard }
 }
-const settled = async (teams, t) => { for (let i = 0; i < 400; i++) { if (t.status !== 'working' && !teams.running.size) return; await new Promise(ok => setTimeout(ok, 10)) } throw new Error(`still ${t.status}`) }
+const settled = async (teams, t) => { for (let i = 0; i < 2000; i++) { if (t.status !== 'working' && !teams.running.size) return; await new Promise(ok => setTimeout(ok, 10)) } throw new Error(`still ${t.status}`) }
+const reached = async (heard, n) => { for (let i = 0; i < 800 && heard.length < n; i++) await new Promise(ok => setTimeout(ok, 10)); assert.equal(heard.length, n) }
 const write = (name, text, says) => cwd => { fs.writeFileSync(path.join(cwd, name), text); return says }
 const roles = { builder: 'claude', checker: 'codex' }
 
@@ -79,11 +80,11 @@ test('a question waits for you, and your answer goes to the one who asked', asyn
 test('stopped in the middle, gone on, also after the room was closed', async () => {
   const { cwd } = folder(), { take, heard } = actors(['hang', 'hang'], cwd)
   const teams = new Teams({ take }), t = teams.create({ task: 'T', cwd, roles })
-  await new Promise(ok => setTimeout(ok, 300))
+  await reached(heard, 1)
   assert.throws(() => teams.remove(t.id)); assert.equal(teams.busyIn(cwd), true)
   teams.stop(t.id); await settled(teams, t)
   assert.equal(t.status, 'stopped')
-  teams.go(t.id, { text: 'Hurry' }); await new Promise(ok => setTimeout(ok, 300))
+  teams.go(t.id, { text: 'Hurry' }); await reached(heard, 2)
   assert.match(heard[1].prompt, /cut off[\s\S]*Hurry/); assert.equal(heard[1].session, 'claude-1')
 
   const next = actors([{ error: 'No conversation found' }, 'Done', 'VERDICT: OK'], cwd), later = new Teams({ take: next.take }), same = later.get(t.id)
