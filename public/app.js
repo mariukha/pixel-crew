@@ -6,7 +6,7 @@ async function load() {
   const mine = ++turn
   let next = data
   try {
-    if (!made_up) { const r = await fetch('/api/state', { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const d = await r.json(); if (d.demo) made_up = true; else next = d }
+    if (!made_up) { const r = await fetch(document.hidden ? '/api/state' : '/api/state?seen', { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const d = await r.json(); if (d.demo) made_up = true; else next = d }
     if (made_up) next = demo.state()
   } catch { if (mine === turn) empty(W.lost); return }
   if (mine !== turn) return // a newer answer is on its way
@@ -90,8 +90,8 @@ function list(order) {
   $('find').hidden = order.length < 9 && !search; $('find').placeholder = W.find; $('find').ariaLabel = W.find
   const found = order.filter(s => !search || [called(s), s.title, s.project, tool(s.agent)?.name].join(' ').toLowerCase().includes(search))
   const crews = data.teams.filter(t => !search || t.task.toLowerCase().includes(search)).map(t => [t.id, t.task.replace(/\s+/g, ' ').slice(0, 120), standing(t), t.status === 'waiting' ? ' ask' : '', t.cwd.split(/[\\/]/).pop()])
-  // Asked once, when the program lives in the notch
-  const once_ = !data.app || made_up ? null : data.app.login === null ? 'login' : !data.taught && keep.get('teach') !== 'no' ? 'teach' : null
+  // Asked once each, one after another
+  const once_ = made_up || !order.length ? null : data.app?.login === null ? 'login' : !data.taught && keep.get('teach') !== 'no' ? 'teach' : data.asking === false && keep.get('answers') !== 'no' ? 'answers' : null
   const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
   const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state, wearOf(s)])
   const over = order.filter(present).length - MOST
@@ -113,7 +113,7 @@ function list(order) {
       return b
     })))
     if (once_) parts.unshift(el('div', { className: 'once' }, el('b', { textContent: W[`${once_}_ask`] }), el('p', { textContent: W[`${once_}_more`] }), el('div', { className: 'acts' }, ...[[W.yes, true], [W.no, false]].map(([t, yes]) => button(`once:${yes}`, yes ? 'btn small' : 'btn soft small', t, () => act(async () => {
-      if (once_ === 'login') await send('login', { yes }); else if (yes) { await send('teach', { yes }); toast(W.taught) } else keep.set('teach', 'no')
+      if (once_ === 'login') await send('login', { yes }); else if (!yes) keep.set(once_, 'no'); else if (once_ === 'teach') { await send('teach', { yes }); toast(W.taught) } else { await send('asking', { yes }); toast(W.answers_on) }
     }))))))
     if (door.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.invites} (${door.length})` }), ...door.map(([id, name, text]) => {
       const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(icon('home'), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
@@ -236,16 +236,29 @@ function privateChat(s) {
     flush()
     return parts
   })
-  renew('foot', [s.id, '|', own, free, s.state, s.context > 80_000, asker?.id, s.reply.length, later.get(s.id)], () => [
+  renew('foot', [s.id, '|', own, free, s.state, s.context > 80_000, asker?.id, s.reply.length, later.get(s.id), Boolean(wishOf(s))], () => [
     later.has(s.id) && `${W.later}${later.get(s.id).slice(0, 120)} `, later.has(s.id) && button('unsend', 'link', W.later_no, () => { notes_.set(s.id, later.get(s.id)); if (!$('write').children[0].value) $('write').children[0].value = later.get(s.id); later.delete(s.id); show() }),
-    own ? W.no_write : later.has(s.id) ? null : s.chat?.on || BUSY.includes(s.state) ? W.its_busy : s.state === 'ask' ? W.ask_there : s.context > 80_000 ? `${W.long} ` : null,
+    own ? W.no_write : later.has(s.id) ? null : s.chat?.on || BUSY.includes(s.state) ? W.its_busy : s.state === 'ask' ? wishOf(s) ? null : W.ask_there : s.context > 80_000 ? `${W.long} ` : null,
     !own && free && s.context > 80_000 && button('fresh', 'link', W.fresh_one, () => pass(s.id, s.agent)),
     !own && free && asker && s.reply && button('answer', 'btn soft small', W.answer_to + called(asker), () => writeTo(asker, `${W.answer_from}\n\n${s.reply}`)),
   ])
+  okCard(s)
   $('write').hidden = own; $('may').hidden = own || s.agent === 'codex'
   const [text, go] = $('write').children
   withIcon(go, 'send', free || s.state === 'ask' ? W.send : W.when_free); go.disabled = s.state === 'ask'; text.placeholder = text.ariaLabel = W.write_one + called(s)
   $('may').lastChild.textContent = W.may_short; $('may').title = W.may; $('may').firstChild.checked = keep.get(`may:${s.id}`) === 'yes'
+}
+const wishOf = s => (data.asks ?? []).find(a => a.session === s.id)
+/** What an agent wants to do, and your answer. A new wish may come right under the pointer, so its buttons wake up a moment later. */
+function okCard(s) {
+  const a = wishOf(s), many = (data.asks ?? []).filter(x => x.session === s?.id).length
+  $('ok').hidden = !a
+  renew('ok', [a?.id, many], () => {
+    if (!a) return []
+    const reply = (key, name, cls, text, answer) => { const b = withIcon(button(`${key}:${a.id}`, cls, '', () => { for (const x of all) x.disabled = true; act(() => send('answer', { id: a.id, answer })) }), name, text); b.disabled = true; setTimeout(() => { b.disabled = false }, 600); return b }
+    const all = [reply('allow', 'did', 'btn small', W.allow, 'allow'), reply('deny', 'close', 'btn soft small', W.deny, 'deny')], there = button(`there:${a.id}`, 'link', W.in_window, () => act(async () => { await send('answer', { id: a.id }); if (!made_up) await go(s) }))
+    return [el('b', { textContent: `${W.may_i}${a.tool === 'Bash' ? '' : ` (${a.tool})`}${many > 1 ? `, +${many - 1}` : ''}` }), a.why && el('p', { textContent: a.why }), el('pre', { textContent: a.text, tabIndex: 0 }), a.cwd && el('p', { className: 'where', textContent: a.cwd }), el('div', { className: 'acts' }, ...all, there), a.until && el('p', { textContent: W.codex_waits })]
+  })
 }
 async function writeTo(s, text, force) {
   const d = await send('write', { session: s.id, text, force, commands: keep.get(`may:${s.id}`) === 'yes' }).catch(e => { toast(W.bad + say(e.message)); return {} })
@@ -261,6 +274,7 @@ function chat() {
   if (!s) chatId = null
   $('chat').hidden = !t && !s; $('list').hidden = Boolean(t || s); if (t || s) $('find').hidden = true
   if (s) { $('to').hidden = true; privateChat(s); readTalk(s); return }
+  $('ok').hidden = true; shown.ok = null
   if (!t) return
   $('write').hidden = false; $('may').hidden = true; $('foot').replaceChildren(); shown.foot = null; $('write').children[1].disabled = false
   const works = t.status === 'working', order = team => act(() => send(team, { id: t.id }))
@@ -536,7 +550,7 @@ function look(tab = 'places') {
 }
 function help() {
   const [first, signs, drag, keys] = W.guide, table = rows => el('dl', {}, ...rows.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })]))
-  dialog('Pixel Crew', el('p', { textContent: first }), table(signs), el('p', { textContent: drag }), table(keys), !made_up && el('p', { className: 'small' }, `${W.teach_note} `, el('button', { type: 'button', className: 'link', textContent: data.taught ? W.teach_off : W.teach, onclick: () => { close(); const yes = !data.taught; act(async () => { await send('teach', { yes }); if (yes) toast(W.taught) }) } })), data.app && el('p', { className: 'small' }, `${W.login} `, el('button', { type: 'button', className: 'link', textContent: data.app.login ? W.login_off : W.login_on, onclick: () => { close(); const yes = !data.app.login; act(async () => { await send('login', { yes }); toast(yes ? W.login_yes : W.login_no) }) } })), el('button', { className: 'btn', textContent: W.ok, onclick: close }))
+  dialog('Pixel Crew', el('p', { textContent: first }), table(signs), el('p', { textContent: drag }), table(keys), !made_up && el('p', { className: 'small' }, `${W.teach_note} `, el('button', { type: 'button', className: 'link', textContent: data.taught ? W.teach_off : W.teach, onclick: () => { close(); const yes = !data.taught; act(async () => { await send('teach', { yes }); if (yes) toast(W.taught) }) } })), typeof data.asking === 'boolean' && !made_up && el('p', { className: 'small' }, `${W.answers_note} `, el('button', { type: 'button', className: 'link', textContent: data.asking ? W.answers_off : W.answers_do, onclick: () => { close(); const yes = !data.asking; act(async () => { await send('asking', { yes }); toast(yes ? W.answers_on : W.answers_gone) }) } })), data.app && el('p', { className: 'small' }, `${W.login} `, el('button', { type: 'button', className: 'link', textContent: data.app.login ? W.login_off : W.login_on, onclick: () => { close(); const yes = !data.app.login; act(async () => { await send('login', { yes }); toast(yes ? W.login_yes : W.login_no) }) } })), el('button', { className: 'btn', textContent: W.ok, onclick: close }))
   keep.set('met', 'yes')
 }
 

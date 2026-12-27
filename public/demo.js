@@ -20,7 +20,7 @@ const demo = (() => {
   const old = ['Check the payment page', 'Rename the old buttons', 'Describe the photos', 'Sort the invoices', 'Add a dark theme'].map((title, i) => S(`${['codex', 'claude', 'antigravity'][i % 3]}:old${i}`, null, 'weather-map', title, 'Done.', { updated: START - (i + 5) * 9 * MIN, home: true }))
   const MODELS = { claude: ['Opus', 'Sonnet', 'Haiku'], codex: ['GPT-6.3-Astra', 'GPT-6.2-Sol'], gemini: ['gemini-3.5-flash'], antigravity: ['gemini-3.8-flash'] }
   for (const k in MODELS) MODELS[k] = MODELS[k].map(name => ({ id: name.toLowerCase(), name, efforts: k === 'gemini' ? [] : ['low', 'medium', 'high'] }))
-  let count = 0
+  let count = 0, skip = 0 // seconds of waiting that your answer has saved
   const TALK = [
     ['builder', 'The page takes a birthday and shows the days that are left. I have not looked at leap years.', ['src/birthday.js', 'src/page.html'], 14],
     ['checker', 'Someone born on 29 February gets "NaN days" in a normal year: birthday.js, line 12.\n\nVERDICT: FIX', [], 11],
@@ -44,6 +44,7 @@ const demo = (() => {
       return S(`${r.agent}:${r.session}`, null, t.cwd.split('/').pop(), t.task, talk.findLast(m => m.who === role)?.text ?? '', { cwd: t.cwd, state: now_, detail, updated: Date.now(), turn: at, team: { id: t.id, role }, from: role === 'checker' && !r.self ? `${roles.builder.agent}:${roles.builder.session}` : null })
     }) }
   }
+  const pushAt = () => (now() + skip) % 29, pushing = () => pushAt() >= 9 && pushAt() < 22
   const add = (agent, more) => crew.push([S(`${agent}:new${++count}`, more.name || null, more.project, more.title, '', { ...more, born: now(), updated: Date.now(), turn: Date.now() }), LOOP.code])
   assemble({ task: 'Show how many days are left until a birthday', cwd: '/home/you/party-page', roles: { builder: { agent: 'claude' }, checker: { agent: 'codex' } } })
   return {
@@ -53,10 +54,11 @@ const demo = (() => {
       return {
         agents: [['claude', 'Claude Code', null], ['codex', 'Codex', [...row('5 hours', 38, back), ...row('week', 71, START + 90 * 60 * MIN)]], ['gemini', 'Gemini CLI', row('limit', 0, back)], ['antigravity', 'Antigravity', [...row('5 hours', 84, back), ...row('week', 52, START + 70 * 60 * MIN)]], ['own', 'Own', null]].map(([key, name, spring]) => ({ key, name, spring, starts: key !== 'own', teams: key !== 'own', models: MODELS[key] ?? [], efforts: key === 'gemini' || key === 'own' ? [] : ['low', 'medium', 'high'] })),
         teams: all.map(t => t.view), invites: asked && now() > 40 ? [{ id: 'i1', session: 'claude:2', to: 'codex', text: 'Look at the slow pictures on the start page' }] : [],
+        asks: pushing() ? [{ id: `push${skip}`, session: 'codex:1', tool: 'Bash', text: 'git push origin main', why: 'Send the search to GitHub', cwd: '/home/you/photo-diary', until: null }] : [],
         sessions: [...all.flatMap(t => t.people), ...crew.filter(([s]) => !(s.born > now() - 1.5)).map(([s, steps], n) => {
           if (!steps || s.home) return s
           if (s.born > now() - 14) return { ...s, state: 'read', detail: 'Reading the note', updated: Date.now() }
-          let at = (now() + n * 3 * (n > 1)) % steps.reduce((sum, x) => sum + x[2], 0)
+          let at = (now() + n * 3 * (n > 1) + (s.id === 'codex:1' ? skip : 0)) % steps.reduce((sum, x) => sum + x[2], 0)
           const [state, detail] = steps.find(x => (at -= x[2]) < 0) ?? steps[0]
           return { ...s, state, detail, helpers: state === 'run' ? s.helpers : 0, updated: Date.now() }
         }), ...old].map(s => { const c = chats.get(s.id), wait = c?.some(m => m.at > now()); return { ...s, used: 41_000, context: 30_000, said: (c ?? []).filter(m => m.at <= now()).length, ...wait && { state: 'think', detail: '', chat: { on: true } } } }),
@@ -66,6 +68,7 @@ const demo = (() => {
       if (what === 'talk') { const s = demo.state().sessions.find(s => s.id === d.session); return { cut: false, talk: [{ who: 'user', text: s.prompt }, ...s.files.map(f => ({ who: 'did', text: `Editing ${f}` })), ...s.reply && !(chats.get(s.id)?.length) ? [{ who: 'agent', text: s.reply }] : [], ...(chats.get(s.id) ?? []).filter(m => m.at <= now())] } }
       if (what === 'changes') return { files: demo.state().sessions.find(s => s.id === d.session).files.map(name => ({ name, text: '@@ -10,4 +10,5 @@\n def search(words):\n-    return by_name(words)\n+    found = by_name(words)\n+    return found or by_face(words)' })) }
       if (what === 'write') { const c = chats.get(d.session) ?? []; chats.set(d.session, c); const o = demo.state().sessions.find(s => s.id === d.session); if (!c.length && o.reply) c.push({ who: 'agent', text: o.reply, at: 0 }); c.push({ who: 'user', text: d.text, at: now() }, { who: 'agent', text: 'This is a demo, so I cannot really answer. With your own agents this message goes into this same conversation.', at: now() + 5 }); return { did: 'sent' } }
+      if (what === 'answer') { if (pushing()) skip += 22.1 - pushAt(); return {} }
       if (what === 'refuse' || (what === 'pass' && d.invite)) asked = false
       const s = crew.find(([s]) => s.id === d.session)?.[0] ?? old.find(s => s.id === d.session)
       if (what === 'brief') return { text: `${d.job === 'review' ? 'Review this work. Do not change any files.' : 'Pick this work up where it stopped and finish it.'}\n\n${s.name ?? 'Another agent'} worked on it before you in ${s.cwd}.\n\n## What the user asked for\n\n> ${s.prompt}\n\n## The last thing it said\n\n> ${s.reply}\n${s.files.length ? `\n## Files it changed\n\n- ${s.files.join('\n- ')}\n` : ''}` }

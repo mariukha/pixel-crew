@@ -18,7 +18,7 @@ export class Talks {
     let id = options.session && `${agent}:${options.session}`, job
     const known = session => { id = `${agent}:${session}`; if (job) this.running.set(id, job); this.after.delete(id); this.crew.ours(id) }
     const key = `new:${++this.count}`
-    job = this.take(agent, { write: true, ...options, begun: known }, text)
+    job = this.take(agent, { write: true, asks: true, ...options, begun: known }, text)
     this.running.set(id ?? key, job)
     if (id) known(id.slice(agent.length + 1))
     const end = job.answer.then(a => {

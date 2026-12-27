@@ -66,7 +66,8 @@ export const canTeam = agent => Object.hasOwn(TOOLS, agent)
 export function turn(agent, options, prompt) {
   const tool = TOOLS[agent], { args, id, silent } = tool.args(options, prompt)
   // An agent started from inside another one must not think that it is the same session
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|CLAUDE_CODE_(ENTRYPOINT|SESSION|SSE)|CODEX_(THREAD|SANDBOX))/.test(k)))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|PIXEL_CREW_QUIET|CLAUDE_CODE_(ENTRYPOINT|SESSION|SSE)|CODEX_(THREAD|SANDBOX))/.test(k)))
+  if (!options.asks) env.PIXEL_CREW_QUIET = '1' // nobody sits by a team, so it does not wait for an OK
   let child, stopped = false
   const stop = () => {
     stopped = true

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { pageKey } from '../src/crew.js'
 import { tell } from '../src/readers/own.js'
+import { refreshHook, setAsking, tellPort } from '../src/asks.js'
 import { atLogin, isApp, makeApp, showNotch } from '../src/app.js'
 import { serve } from '../src/server.js'
 import { forget, refresh, teach } from '../src/teach.js'
@@ -27,6 +28,9 @@ const HELP = `pixel-crew: your coding agents as pixel people in one room
                              an agent asks you to let another one in
   pixel-crew teach           teach the agents that command (forget: undo it)
 
+  pixel-crew answers         let Claude Code and Codex ask for your OK on the page too
+                             (answers off: undo it)
+
   --demo         made-up agents instead of yours
   --hours <n>    how far back to look (12)
   --port <n>     port of the page (4747)
@@ -39,7 +43,7 @@ try {
 } catch (e) { stop(`${e.message}\n\n${HELP}`) }
 const hours = Number(values.hours), port = Number(values.port), [job, ...rest] = positionals
 if (values.help) { console.log(HELP); process.exit() }
-if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'crew', 'read', 'invite', 'teach', 'forget', 'app', 'notch'].includes(job))) stop(HELP)
+if (!(hours > 0) || !(port >= 0 && port < 65536) || (job && !['check', 'tell', 'crew', 'read', 'invite', 'teach', 'forget', 'answers', 'app', 'notch'].includes(job))) stop(HELP)
 
 if (job === 'tell') {
   try { tell(rest[0], rest[1], rest.slice(2).join(' ')) } catch (e) { stop(e.message) }
@@ -50,6 +54,9 @@ if (job === 'tell') {
 } else if (job === 'crew' || job === 'read') {
   try { console.log(job === 'crew' ? await whoIsHere(port) : await readOther(rest.join(' '), port)) } catch (e) { stop(e.message) }
   process.exit()
+} else if (job === 'answers') {
+  const yes = rest[0] !== 'off'
+  try { console.log(`${yes ? 'Written' : 'Removed from'}:\n${setAsking(yes).join('\n')}${yes ? '\nWhen you start Codex next time, it asks whether you trust this hook.' : ''}`) } catch (e) { stop(e.message) }
 } else if (job === 'teach') console.log(`Written:\n${teach().join('\n')}`)
 else if (job === 'forget') { forget(); console.log('Removed.') }
 else if (job === 'check') {
@@ -82,7 +89,8 @@ else if (job === 'check') {
   try {
     const teams = values.demo ? null : new Teams(), app = {}, server = await serve({ port, hours, demo: values.demo, key, teams, app }), url = `http://localhost:${server.address().port}/?key=${key}`
     console.log(isApp ? `Started ${new Date().toISOString()}` : `Pixel Crew is at ${url}\nLeave this window open. Press Ctrl+C to stop.`)
-    refresh(); if (isApp && atLogin()) atLogin(true) // the app may have been moved
+    refresh(); refreshHook(); if (!values.demo) tellPort(server.address().port)
+    if (isApp && atLogin()) atLogin(true) // the app may have been moved
     // The teams end together with the room
     const end = () => { notch?.kill(); server.emit('close'); process.exit() }
     let notch

@@ -4,13 +4,14 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { asking, Asks, setAsking } from './asks.js'
 import { uncommitted } from './changes.js'
 import { firstWords, inFolder, saveBrief, START, startCommand, wholeTalk, writeBrief } from './brief.js'
 import { openTerminal } from './terminal.js'
 import { clean, EFFORTS, Models } from './models.js'
 import { chooseFolder } from './folder.js'
 import { mateText } from './mates.js'
-import { settle } from './session.js'
+import { oneLine, settle } from './session.js'
 import { Talks } from './talks.js'
 import { forget, taught, teach } from './teach.js'
 import { Teams } from './team.js'
@@ -24,9 +25,9 @@ const same = (a, b) => { const [x, y] = [a, b].map(v => crypto.createHash('sha25
 const WORKS = ['think', 'read', 'write', 'run', 'ask']
 const fail = (code, text) => Object.assign(new Error(text), { code })
 
-export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, choose = chooseFolder, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }), app = {} } = {}) {
+export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, choose = chooseFolder, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }), asks = new Asks(), app = {} } = {}) {
   if (teams) teams.left = agent => { const rows = watcher.view?.agents.find(a => a.key === agent)?.spring; return rows?.length ? Math.min(...rows.map(r => r.left)) : null }
-  const orders = actions(watcher, terminal, show, teams, talks, window, app, choose)
+  const orders = actions(watcher, terminal, show, teams, talks, window, app, choose, asks)
   let notchSeen = 0
   const server = http.createServer(async (req, res) => {
     const send = (code, body, type = 'application/json', more = {}) => {
@@ -43,12 +44,12 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
       if (key && !same(req.headers.cookie?.match(new RegExp(`(?:^|; )${cookie}=(\\w+)`))?.[1], key)) return send(403, 'This page needs its key. Run pixel-crew once more, and it will open by itself.', 'text/plain')
 
       if (/\/notch\.html/.test(req.headers.referer ?? '')) notchSeen = Date.now()
-      if (req.method === 'GET' && url.pathname === '/api/state') return send(200, demo ? { demo: true } : together(watcher, teams, models, talks, app))
+      if (req.method === 'GET' && url.pathname === '/api/state') return send(200, demo ? { demo: true } : (url.searchParams.has('seen') && asks.look(), together(watcher, teams, models, talks, app, asks)))
       if (req.method === 'POST') {
         if (!here.some(h => req.headers.origin === `http://${h}`) || !/^application\/json/.test(req.headers['content-type'] ?? '')) return send(403, { error: 'Not from this page' })
         const order = url.pathname.match(/^\/api\/(\w+)$/)?.[1]
         if ((demo && !['page', 'quit'].includes(order)) || !Object.hasOwn(orders, order ?? '')) return send(404, { error: 'Not found' })
-        return send(200, await orders[order](await readBody(req)))
+        return send(200, await orders[order](await readBody(req), res))
       }
       if (req.method !== 'GET') return send(405, { error: 'Not allowed' })
       const file = path.join(PUBLIC, path.normalize(url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname))), type = TYPES[path.extname(file)]
@@ -56,15 +57,17 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
       send(200, fs.readFileSync(file), type)
     } catch (e) { if (!res.headersSent) send(typeof e.code === 'number' ? e.code : 500, { error: e.message }) }
   })
-  server.on('close', () => { teams?.close(); talks.close() })
+  server.on('close', () => { teams?.close(); talks.close(); asks.close() })
   return new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', () => ok(server)))
 }
 
 /** The room together with the teams: who has which role, and which team waits for you. */
-function together(watcher, teams, models, talks, app) {
-  const view = watcher.look(), of = new Map(view.sessions.map(s => [s.id, teams.of(s.id)]))
-  return { ...view, wanted: app.wanted ?? null, app: app.login ? { login: app.login() } : null, look: watcher.crew.data.look, taught: taught(), invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
+function together(watcher, teams, models, talks, app, asks) {
+  const view = watcher.look(), waits = asks.waiting(id => watcher.find(id)), of = new Map(view.sessions.map(s => [s.id, teams.of(s.id)]))
+  return { ...view, wanted: app.wanted ?? null, app: app.login ? { login: app.login() } : null, look: watcher.crew.data.look, taught: taught(), asking: asking(), asks: waits, invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
     const full = watcher.find(v.id), s = { ...v, chat: talks.view(v.id), ...WORKS.includes(v.state) && full && talks.over(full) && { state: 'stopped', detail: '' } }, place = of.get(s.id)
+    const w = waits.find(w => w.session === v.id)
+    if (w) Object.assign(s, { state: 'ask', detail: `Wants your OK: ${oneLine(w.text, 80)}`, home: false })
     if (!place) return s
     const { team: t, role } = place, before = t.talk.findLast(m => t.roles[m.who] && m.who !== role), r = before && t.roles[before.who]
     return { ...s, title: t.task.replace(/\s+/g, ' ').slice(0, 80), prompt: t.task, team: { id: t.id, role }, from: r?.session ? `${r.agent}:${r.session}` : null,
@@ -78,7 +81,7 @@ function invites(watcher) {
   return view.sessions.flatMap(v => (watcher.find(v.id)?.invites ?? []).filter(i => i.at > old && !watcher.crew.data.answered[i.id]).slice(-3).map(i => ({ id: i.id, session: v.id, to: i.to, text: i.text }))).slice(0, 10)
 }
 
-function actions(watcher, terminal, show, teams, talks, window, app, choose) {
+function actions(watcher, terminal, show, teams, talks, window, app, choose, asks) {
   const find = id => {
     watcher.look()
     const s = watcher.find(id)
@@ -136,7 +139,7 @@ function actions(watcher, terminal, show, teams, talks, window, app, choose) {
     },
     async changes({ session }) { const s = find(session); return { files: s.cwd && s.files.length ? await uncommitted(s.cwd, s.files) : [] } },
     async look({ key, value }) {
-      if (typeof key !== 'string' || typeof value !== 'string' || !/^(place|daily|sky|pet|language|teach|wear[:@][\w:.-]{1,100})$/.test(key) || value.length > 30) throw fail(400, 'Not a look')
+      if (typeof key !== 'string' || typeof value !== 'string' || !/^(place|daily|sky|pet|language|teach|answers|wear[:@][\w:.-]{1,100})$/.test(key) || value.length > 30) throw fail(400, 'Not a look')
       watcher.crew.look(key, value); return {}
     },
     /** The notch asks for the whole page, or to end the program. */
@@ -150,6 +153,17 @@ function actions(watcher, terminal, show, teams, talks, window, app, choose) {
     async mate({ session }) { const s = find(session); return { text: await mateText(s) } },
     async hush({ session }) { talks.stop(session); return {} },
     async refuse({ invite }) { if (typeof invite === 'string') watcher.crew.answered(invite); return {} },
+    /** An agent wants an OK, and the answer goes back when you have given it. Null: it asks in its own window. */
+    async ask(what, res) {
+      const a = asks.add(what)
+      res.on('close', a.drop)
+      return { answer: await a.answer }
+    },
+    async answer({ id, answer }) {
+      if (!asks.answer(String(id), ['allow', 'deny'].includes(answer) ? answer : null)) throw fail(409, 'It no longer waits for this')
+      return {}
+    },
+    async asking({ yes }) { return { files: setAsking(Boolean(yes)) } },
     async teach({ yes }) { yes ? teach() : forget(); return {} },
     async teamgo({ id, text, to, swap }) {
       if (swap && !canTeam(swap.agent)) throw fail(400, 'I do not know how to start that agent')

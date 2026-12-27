@@ -33,6 +33,7 @@ On a screen without a notch it hangs at the top in the middle. Nothing is compil
 ## What you can do
 
 - **See who needs you.** They come first in the list. Turn on *Call me* to hear a sound and get a notification.
+- **Give your OK.** When Claude Code or Codex asks whether it may run something, answer on the page. See below.
 - **Talk to one agent.** Click a person to read its whole talk and write to it. See below.
 - **Go to an agent.** One button brings its window to the front, or opens the session in a new terminal if it has none. Bringing a window forward works on macOS. The first time, the system asks for permission.
 - **Start a new agent.** Press N, write the task, choose the tool and pick the folder. You talk to it on the page, or in a terminal if you like that more.
@@ -72,7 +73,20 @@ A team works while Pixel Crew runs. If you close it, press *Go on* next time.
 
 A message from the page goes into the agent's own session, so it remembers everything. If its window is open, the text is copied and the window comes forward: one conversation in two places would lose half of what was said. When Pixel Crew cannot tell, it asks you.
 
-On the page an agent cannot ask for permission. It changes files, and runs commands only if you tick the box. If something was refused, you see it.
+An agent that you talk to on the page changes files, and runs commands only if you tick the box. If something was refused, you see it.
+
+## Your OK on the page
+
+The page asks once whether Claude Code and Codex may ask here too. You can also turn it on with `pixel-crew answers`, and off with `answers off`. It adds one hook to `~/.claude/settings.json` and `~/.codex/hooks.json` and leaves the rest as it is.
+
+Then a red card shows the whole command, with *Allow* and *No*. There is no "always": each answer is for one command.
+
+- **Claude Code** asks in its window at the same time, and the first answer counts. In a talk on the page it can ask too, for up to ten minutes.
+- **Codex** shows nothing in its window while it waits for the page. So it waits at most 40 seconds, and only while the page is in sight. The first time, it asks whether you trust the hook.
+- A team does not ask, because nobody sits beside it.
+- Gemini CLI and Antigravity still ask only in their own windows.
+
+If Pixel Crew is closed, all of them ask as they always did.
 
 ## An agent calls another
 
@@ -122,10 +136,10 @@ States: `think` `read` `write` `run` `ask` `done` `limit` `error` `stopped`. Tel
 
 ## Good to know
 
-- Tried with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 on Linux. Teams with Antigravity follow its documentation and are not tried yet, and neither is Windows.
+- Tried with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 on Linux. Teams with Antigravity follow its documentation and are not tried yet. Nobody has worked with it on Windows yet.
 - Everything stays on your computer. The page answers only on `localhost` and only with the key from the link in the terminal. Names, notes and the key are kept in `~/.pixel-crew`.
 - Codex and Antigravity show how much limit is left, for the next hours and for the week, each with its own bar. Claude Code and Gemini CLI write it down only once it is used up.
-- Agents do not write down that they wait for permission. If an edit hangs for 12 seconds, the person says that he is *probably* waiting for you.
+- Without the hook, agents do not tell that they wait for permission. If an edit hangs for 12 seconds, the person says that he is *probably* waiting for you.
 - Someone who finished stays for half an hour and then goes home. The list keeps the last 12 hours, or as many as you set with `--hours`.
 - Up to 35 people fit into the room. The list has everyone.
 - The page speaks English, Ukrainian and Polish.
