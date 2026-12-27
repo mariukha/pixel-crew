@@ -35,13 +35,13 @@ const demo = (() => {
     let left = (t.halt ?? now()) - t.begun, i = 0
     const SAID = t.roles.checker ? TALK : TALK.slice(0, 1)
     while (i < SAID.length && left >= SAID[i][3]) left -= SAID[i++][3]
-    const roles = Object.fromEntries(['builder', 'checker'].filter(r => t.roles[r]).map((r, n) => [r, { ...t.roles[r], session: i >= n ? `${t.id}${r}` : null }])), at = START + t.begun * 1000
+    const roles = Object.fromEntries(['builder', 'checker'].filter(r => t.roles[r]).map((r, n) => [r, { ...t.roles[r], session: t.roles[r].self ? `${t.id}builder` : i >= n ? `${t.id}${r}` : null }])), at = START + t.begun * 1000
     const talk = [...SAID.slice(0, i).map(([who, text, files], n) => ({ who, agent: t.roles[who].agent, text, files, at: at + SAID.slice(0, n + 1).reduce((s, x) => s + x[3], 0) * 1000 })), ...t.extra].sort((a, b) => a.at - b.at)
     const over = i === SAID.length, state = over ? 'agreed' : t.halt ? 'stopped' : 'working', next = SAID[i]?.[0] ?? 'builder'
-    return { view: { id: t.id, task: t.task, cwd: t.cwd, roles, talk, status: state, reason: null, next }, people: Object.entries(roles).filter(([, r]) => r.session).map(([role, r]) => {
+    return { view: { id: t.id, task: t.task, cwd: t.cwd, roles, talk, status: state, reason: null, next }, people: Object.entries(roles).filter(([role, r]) => r.session && (!roles.checker?.self || role === (next === 'checker' ? 'checker' : 'builder'))).map(([role, r]) => {
       const busy = state === 'working' && next === role, steps = role === 'builder' ? [['write', 'Editing birthday.js'], ['run', 'Running npm test'], ['write', 'Editing birthday.test.js']] : [['read', 'Reading birthday.js'], ['think', '']]
       const [now_, detail] = busy ? steps[Math.min(steps.length - 1, left / 5 | 0)] : ['done', '']
-      return S(`${r.agent}:${r.session}`, null, t.cwd.split('/').pop(), t.task, talk.findLast(m => m.who === role)?.text ?? '', { cwd: t.cwd, state: now_, detail, updated: Date.now(), turn: at, team: { id: t.id, role }, from: role === 'checker' ? `${roles.builder.agent}:${roles.builder.session}` : null })
+      return S(`${r.agent}:${r.session}`, null, t.cwd.split('/').pop(), t.task, talk.findLast(m => m.who === role)?.text ?? '', { cwd: t.cwd, state: now_, detail, updated: Date.now(), turn: at, team: { id: t.id, role }, from: role === 'checker' && !r.self ? `${roles.builder.agent}:${roles.builder.session}` : null })
     }) }
   }
   const add = (agent, more) => crew.push([S(`${agent}:new${++count}`, more.name || null, more.project, more.title, '', { ...more, born: now(), updated: Date.now(), turn: Date.now() }), LOOP.code])

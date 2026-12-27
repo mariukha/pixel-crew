@@ -137,7 +137,7 @@ const memberOf = (t, role) => { const r = t.roles[role]; return r?.session ? `${
 function hand() {
   for (const t of data.teams) {
     const n = t.talk.length, last = t.talk.at(-1), from = last && people.get(memberOf(t, last.who))
-    if (turns.has(t.id) && n > turns.get(t.id) && from && t.next !== last.who && t.status === 'working' && !calm) { const to = memberOf(t, t.next); if (people.has(to)) from.errand = to }
+    if (turns.has(t.id) && n > turns.get(t.id) && from && t.next !== last.who && t.status === 'working' && !calm) { const to = memberOf(t, t.next); if (people.has(to) && to !== memberOf(t, last.who)) from.errand = to }
     turns.set(t.id, n)
   }
 }
@@ -267,7 +267,7 @@ function chat() {
   renew('chathead', [t.id, '|', standing(t), Object.values(t.roles).map(r => r.agent), t.status, data.agents.length], () => [
     backTo(() => { teamId = null; show() }),
     el('h2', { textContent: t.task, title: t.task }),
-    el('p', { textContent: Object.entries(t.roles).map(([r, x]) => `${W.roles[r]} ${tool(x.agent)?.name ?? x.agent}${x.model || x.effort ? ` (${[x.model && (tool(x.agent)?.models?.find(m => m.id === x.model)?.name ?? x.model), x.effort && W.efforts[x.effort]].filter(Boolean).join(', ')})` : ''}`).join(', ') }),
+    el('p', { textContent: Object.entries(t.roles).map(([r, x]) => x.self ? `${W.roles[r]} ${W.itself}` : `${W.roles[r]} ${tool(x.agent)?.name ?? x.agent}${x.model || x.effort ? ` (${[x.model && (tool(x.agent)?.models?.find(m => m.id === x.model)?.name ?? x.model), x.effort && W.efforts[x.effort]].filter(Boolean).join(', ')})` : ''}`).join(', ') }),
     el('p', { className: `now${['waiting', 'rounds', 'error'].includes(t.status) ? ' ask' : ''}`, textContent: standing(t) }),
     el('div', { className: 'acts' }, works && button('stop', 'btn soft small', W.stop, () => order('teamstop')),
       ['stopped', 'error', 'rounds'].includes(t.status) && button('on', 'btn small', W.go_on, () => order('teamgo')),
@@ -287,7 +287,7 @@ function chat() {
   if (low) box.scrollTop = 1e9
   const to = $('to'), who = `${language}${t.id}${Object.values(t.roles).map(r => r.agent)}`
   if (to.dataset.for !== who) { to.dataset.for = who; to.replaceChildren(option('', W.to_all), ...Object.entries(t.roles).map(([r, x]) => option(r, `${W.roles[r]}: ${tool(x.agent)?.name ?? x.agent}`))); to.ariaLabel = W.to_all }
-  to.hidden = Object.keys(t.roles).length < 2; to.title = W.private_note
+  to.hidden = Object.keys(t.roles).length < 2 || Boolean(t.roles.checker?.self && !t.roles.planner); to.title = W.private_note
   const [text, go] = $('write').children
   text.placeholder = text.ariaLabel = W.write_team; withIcon(go, 'send', W.send)
 }
@@ -315,16 +315,17 @@ function newTeam(from) {
   const can = data.agents.filter(a => a.teams), able = [...can].sort((a, b) => Boolean(out(a.key)) - Boolean(out(b.key)))
   if (!can.length) return
   const s = from && data.sessions.find(s => s.id === from), saved = JSON.parse(keep.get('roles') ?? 'null') ?? {}, ok = k => can.some(a => a.key === k) && k
-  const start = { planner: ok(saved.planner) || '', builder: ok(saved.builder) || able[0].key, checker: saved.builder && !saved.checker ? '' : ok(saved.checker) || (able[1] ?? able[0]).key }
+  const start = { planner: ok(saved.planner) || '', builder: ok(saved.builder) || able[0].key, checker: saved.builder && !saved.checker ? '' : saved.checker === 'self' ? 'self' : ok(saved.checker) || (able[1] ?? able[0]).key }
   let mine = false
   const note = el('p', { className: 'small', textContent: W.guessed, hidden: true })
   const pickers = ['planner', 'builder', 'checker'].map(r => {
-    const e = el('select', { ariaLabel: W.roles[r] }, r !== 'builder' && el('option', { value: '', textContent: W.nobody_role }), ...can.map(a => el('option', { value: a.key, textContent: a.name + (out(a.key) ? `, ${out(a.key).resets ? W.out + clock(out(a.key).resets) : '0%'}` : '') })))
+    const e = el('select', { ariaLabel: W.roles[r] }, r !== 'builder' && el('option', { value: '', textContent: W.nobody_role }), r === 'checker' && el('option', { value: 'self', textContent: W.itself }), ...can.map(a => el('option', { value: a.key, textContent: a.name + (out(a.key) ? `, ${out(a.key).resets ? W.out + clock(out(a.key).resets) : '0%'}` : '') })))
     e.value = start[r]
     const how = howField(start[r], saved.how?.[r] ?? howOf(start[r]))
-    e.onchange = () => { mine = true; note.hidden = true; how.set(e.value) }
+    e.onchange = () => { mine = true; note.hidden = true; how.set(e.value); eyes() }
     return [r, e, how]
   })
+  const same = el('p', { className: 'small' }), eyes = () => { const b = pickers[1][1].value, c = pickers[2][1].value; same.textContent = c === 'self' ? W.self_note : c && c === b ? W.same_note : ''; same.hidden = !same.textContent }
   // "Claude, write it, and Gemini, check it" fills the lists, until you touch them yourself
   const names = can.flatMap(a => (a.models ?? []).flatMap(m => (m.name.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter(w => !/gemini|claude|flash|preview|high|medium|code|auto/.test(w)).map(w => [a.key, `\\b${w}`])))
   const read = value => {
@@ -332,6 +333,7 @@ function newTeam(from) {
     const roles = rolesIn(value, names), some = Object.entries(roles).filter(([, a]) => can.some(c => c.key === a))
     note.hidden = !some.length
     if (some.length) for (const [r, e, how] of pickers) { const a = some.find(x => x[0] === r)?.[1]; if (a) { e.value = a; how.set(a) } else if (r === 'planner') { e.value = ''; how.set('') } }
+    eyes()
   }
   const text = el('textarea', { className: 'short', required: true, value: s ? '' : draft.team ?? '', placeholder: W.example, oninput: () => { if (!s) draft.team = text.value; read(text.value) } }), may = el('input', { type: 'checkbox', checked: keep.get('may') === 'yes' })
   const thrift = el('input', { type: 'checkbox', checked: keep.get('thrift') !== 'no' }), warn = el('p', { className: 'bad', hidden: true }), check = () => { const o = data.sessions.find(o => o.cwd === place.value() && (BUSY.includes(o.state) || o.state === 'ask')); warn.hidden = !o; if (o) warn.textContent = W.same_folder + called(o) }
@@ -339,16 +341,16 @@ function newTeam(from) {
   const place = folderField(s?.cwd, check)
   check()
   dialog(s ? `${W.team_of}: ${called(s)}` : W.team, form(async () => {
-    const roles = Object.fromEntries(pickers.filter(p => p[1].value).map(([r, e, how]) => [r, { agent: e.value, ...how.value() }]))
+    const roles = Object.fromEntries(pickers.filter(p => p[1].value).map(([r, e, how]) => [r, e.value === 'self' ? { agent: pickers[1][1].value, self: true } : { agent: e.value, ...how.value() }]))
     const d = await send('team', { task: text.value, cwd: place.value(), roles, commands: may.checked, thrift: thrift.checked, session: s?.id })
     keep.set('thrift', thrift.checked ? 'yes' : 'no'); chatId = null
-    keep.set('roles', JSON.stringify({ ...Object.fromEntries(Object.entries(roles).map(([r, x]) => [r, x.agent])), how: roles })); keep.set('may', may.checked ? 'yes' : 'no'); draft.team = ''; teamId = d.id
+    keep.set('roles', JSON.stringify({ ...Object.fromEntries(Object.entries(roles).map(([r, x]) => [r, x.self ? 'self' : x.agent])), how: roles })); keep.set('may', may.checked ? 'yes' : 'no'); draft.team = ''; teamId = d.id
     return { said: W.team_started }
-  }, W.start, field(W.team_task, text), ...place.parts, warn, roles_ = el('div', { className: 'roles' }, el('span', { className: 'how_' }), el('span', { className: 'how_' }), el('small', { className: 'how_', textContent: W.model }), el('small', { className: 'how_', textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), note,
+  }, W.start, field(W.team_task, text), ...place.parts, warn, roles_ = el('div', { className: 'roles' }, el('span', { className: 'how_' }), el('span', { className: 'how_' }), el('small', { className: 'how_', textContent: W.model }), el('small', { className: 'how_', textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), same, note,
     el('label', { className: 'check' }, thrift, W.thrift), el('p', { className: 'small', textContent: W.thrift_note }), el('label', { className: 'check' }, may, W.may), el('p', { className: 'small', textContent: W.may_note }), el('p', { className: 'small', textContent: W.team_note })))
   for (const [, , how] of pickers) { how.model.classList.add('how_'); how.effort.classList.add('how_') }
   const models = el('button', { type: 'button', className: 'link', textContent: W.pick_models, onclick: () => { roles_.classList.add('all'); models.remove() } }); models.style.margin = '-4px 0 14px'
-  roles_.after(models)
+  same.after(models); eyes()
   text.focus()
 }
 

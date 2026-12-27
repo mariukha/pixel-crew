@@ -106,7 +106,7 @@ function actions(watcher, terminal, show, teams, talks, window, app, choose) {
       if (typeof task !== 'string' || !task.trim()) throw fail(400, 'Write what the team should do')
       const wanted = Object.fromEntries(['planner', 'builder', 'checker'].filter(r => roles?.[r]).map(r => [r, roles[r]]))
       if (!wanted.builder || !Object.values(wanted).every(x => canTeam(x?.agent))) throw fail(400, 'A team needs someone who builds')
-      for (const [role, x] of Object.entries(wanted)) wanted[role] = { agent: x.agent, ...clean(x) }
+      for (const [role, x] of Object.entries(wanted)) wanted[role] = role === 'checker' && x.self ? { agent: wanted.builder.agent, self: true } : { agent: x.agent, ...clean(x) }
       const dir = folder(cwd), s = session && find(session)
       if (teams.busyIn(dir)) throw fail(409, 'Another team works in this folder now')
       const most = thrift ? 10_000 : 40_000, from = s && READERS[s.agent].name, talk = s && wholeTalk(s, from)

@@ -42,7 +42,7 @@ export class Teams {
   save(t) { t.updated = Date.now(); writeJson(path.join(dir(), `${t.id}.json`), t) }
   view() { return [...this.all.values()].map(({ trees, background, ...t }) => t).sort((a, b) => b.updated - a.updated).slice(0, 30) }
   /** The place in a team that a session has. */
-  of(session) { for (const t of this.all.values()) for (const [role, r] of Object.entries(t.roles)) if (r.session && `${r.agent}:${r.session}` === session) return { team: t, role } }
+  of(session) { for (const t of this.all.values()) for (const [role, r] of Object.entries(t.roles)) if (r.session && `${r.agent}:${r.session}` === session) return { team: t, role: t.roles.checker?.self && role === 'builder' && t.next === 'checker' ? 'checker' : role } }
 
   /** Is a team at work in this folder? Two builders in one place would spoil each other's work. */
   busyIn(cwd) { return [...this.all.values()].some(t => t.cwd === cwd && t.status === 'working') }
@@ -91,7 +91,10 @@ export class Teams {
   }
 
   async step(t) {
-    const role = t.next, r = t.roles[role], left = this.left(r.agent)
+    const role = t.next, r = t.roles[role]
+    // One who checks himself does it in the talk where he built, so both roles share a session
+    if (role === 'checker' && r.self) { const { agent, model, effort, session } = t.roles.builder; Object.assign(r, { agent, model, effort, session }) }
+    const left = this.left(r.agent)
     if (left !== null && left <= 10 && !t.force) { Object.assign(t, { status: 'error', low: true, reason: `Only ${left}% of the limit is left for ${NAMES[r.agent]}` }); return this.save(t) }
     const changes = new Changes(t.cwd, path.join(dir(), t.id))
     const before = await changes.now()
@@ -150,7 +153,7 @@ export class Teams {
     const r = t.roles[role], who = x => `${NAMES[t.roles[x].agent]}, the ${x}`, parts = [], first = !r.session
     const last = x => t.talk.findLast(m => m.who === x)
     if (first) {
-      const others = Object.keys(t.roles).filter(x => x !== role).map(who)
+      const others = Object.keys(t.roles).filter(x => x !== role && !t.roles[x].self).map(who)
       parts.push(`You are the ${role} in a small team that works on one task in the folder ${t.cwd}.${others.length ? ` With you: ${others.join(' and ')}. They are other coding agents with their own memory: they know only what you write and what is in the files.` : ''} ${RULES}${t.thrift ? ` ${THRIFT}` : ''}`)
       parts.push('## The task from the user', t.task)
       if (t.background) parts.push('## What was done before', t.background)
@@ -167,8 +170,11 @@ export class Teams {
       parts.push('## Your turn', 'Read the code and write a plan for the builder: what to change, in which files, in which order, what must keep working and how to see that it is done. Name real files. Keep it as short as the task allows. Do not change any files.\n\nIf the task can mean two very different things and the code does not tell which, end with a line "ASK: " and one question to the user.')
     } else if (role === 'builder') {
       if (t.roles.planner && fresh('planner')) parts.push(`## The plan from ${who('planner')}`, quote(last('planner').text))
-      if (t.roles.checker && fresh('checker')) parts.push(`## ${who('checker')}, has checked your work`, quote(last('checker').text), 'Fix what is right. When you think that a point is wrong, leave the code and say why.')
-      parts.push('## Your turn', `Do the work in the files. ${t.commands || r.agent === 'codex' ? 'Run the tests if there are any.' : 'You cannot run commands here, so say what should be run.'} Do not commit and do not push.\n\nAt the end write a short report${t.roles.checker ? ' for the checker' : ''}: what you changed and why, what you ran and with what result, what you are not sure of. Do not say that something works if you have not seen it work.\n\nOnly if you cannot go on without the user, end with a line "ASK: " and your question.`)
+      if (t.roles.checker && fresh('checker')) parts.push(...t.roles.checker.self ? ['Now fix the problems that you found in your check.'] : [`## ${who('checker')}, has checked your work`, quote(last('checker').text)], 'Fix what is right. When you think that a point is wrong, leave the code and say why.')
+      parts.push('## Your turn', `Do the work in the files. ${t.commands || r.agent === 'codex' ? 'Run the tests if there are any.' : 'You cannot run commands here, so say what should be run.'} Do not commit and do not push.\n\nAt the end write a short report${t.roles.checker && !t.roles.checker.self ? ' for the checker' : ''}: what you changed and why, what you ran and with what result, what you are not sure of. Do not say that something works if you have not seen it work.\n\nOnly if you cannot go on without the user, end with a line "ASK: " and your question.`)
+    } else if (r.self && !first) {
+      const files = last('builder')?.files
+      parts.push('## Your turn', `Now check your own work, as if someone else had written it. Do not trust your memory or your report: open the changed files again${files?.length ? ` (${files.slice(0, 30).join(', ')})` : ''}, compare them with every point of the task, and look for missed cases and for claims that you have not seen to be true.${t.commands || r.agent === 'codex' ? ' Run the tests if you can.' : ''} Do not change any files in this turn.\n\nList only real problems, the worst first. The last line must be "VERDICT: OK" if the user can accept the work, or "VERDICT: FIX" if something must be fixed.`)
     } else {
       const since = first ? t.trees.start : t.trees.checked ?? t.trees.start, diff = await changes.between(since, now, t.thrift ? 20_000 : 60_000)
       if (fresh('planner') && t.roles.planner) parts.push(`## The plan from ${who('planner')}`, quote(last('planner').text))

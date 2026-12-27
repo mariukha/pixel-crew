@@ -55,7 +55,7 @@ To add a place, copy one in `public/scenes.js` and change it.
 
 ## Teams
 
-Press T, write the task and choose who plans, who builds and who checks, and for each the model and how much it should think. The lists come from the tools themselves. You can also just write it: "Claude, write the code, and Gemini, check it" fills in the roles. Only the builder is needed, so a team may be one, two or three agents, and the same tool may take several roles. Then they work by themselves:
+Press T, write the task and choose who plans, who builds and who checks, and for each the model and how much it should think. The lists come from the tools themselves. You can also just write it: "Claude, write the code, and Gemini, check it" fills in the roles. Only the builder is needed, so a team may be one, two or three agents. The same tool may take several roles: a second Codex that checks the first one has a memory of its own and looks with fresh eyes. An agent can also check itself. It stays in the same talk, builds, checks, fixes and checks again, and stops when all is well. Then they work by themselves:
 
 1. The builder does the work and writes a report.
 2. The checker gets the task, the report and the real changes in the files, taken from git. It answers with a list of problems, or accepts the work.

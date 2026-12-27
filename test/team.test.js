@@ -136,6 +136,18 @@ test('one alone, with a model and a level of thinking', async () => {
   assert.deepEqual(flags('claude', { effort: 'max' }), ['--effort', 'max']); assert.deepEqual(flags('gemini', { model: 'g', effort: 'high' }), ['-m', 'g'])
   assert.throws(() => clean({ model: '--yolo' })); assert.throws(() => clean({ model: 'a; rm' })); assert.equal(clean({ effort: 'x y' }).effort, null)
 })
+test('one who checks himself: one talk, and it goes round until all is well', async () => {
+  const { cwd } = folder(), { take, heard } = actors([write('a.txt', 'one\n', 'I wrote a'), 'Bug in a\nVERDICT: FIX', write('a.txt', 'two\n', 'Fixed a'), 'VERDICT: OK'], cwd)
+  const teams = new Teams({ take }), t = teams.create({ task: 'Make a', cwd, roles: { builder: { agent: 'antigravity', model: 'm-1' }, checker: { agent: 'antigravity', self: true } } })
+  assert.equal(teams.of('antigravity:antigravity-1'), undefined)
+  await settled(teams, t)
+  assert.equal(t.status, 'agreed')
+  assert.deepEqual(heard.map(h => [h.session, h.write, h.model]), [[null, true, 'm-1'], ['antigravity-1', false, 'm-1'], ['antigravity-1', true, 'm-1'], ['antigravity-1', false, 'm-1']])
+  assert.doesNotMatch(heard[0].prompt, /With you|for the checker/)
+  assert.match(heard[1].prompt, /your own work[\s\S]*a\.txt/); assert.doesNotMatch(heard[1].prompt, /\+one|## The task/, 'he knows it already')
+  assert.match(heard[2].prompt, /that you found/); assert.doesNotMatch(heard[2].prompt, /Bug in a/)
+  assert.equal(teams.of('antigravity:antigravity-1').role, 'builder')
+})
 test('the lists of models are read from what the tools print', () => {
   assert.deepEqual(readCodex('note\n{"models":[{"slug":"a","display_name":"A","visibility":"list","supported_reasoning_levels":[{"effort":"low"}]},{"slug":"b","visibility":"hide"}]}'), [{ id: 'a', name: 'A', efforts: ['low'] }])
   assert.deepEqual(readGemini('Available Gemini Models:\n\nauto (Auto)\n  Description: x\n\ngemini-9 (gemini-9)\n  Context limit: 1').map(m => m.id), ['auto', 'gemini-9'])
