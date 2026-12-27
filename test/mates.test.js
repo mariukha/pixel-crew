@@ -40,7 +40,7 @@ for (const [how, start] of [['from the logs', async () => 1], ['from the program
 test('the skill goes to the tools that are used, is renewed, and goes away', () => {
   fs.mkdirSync(path.join(dir, '.gemini', 'antigravity-cli'), { recursive: true })
   assert.equal(taught(), false); refresh(); assert.equal(taught(), false, 'nothing is written without a yes')
-  const places = teach().map(f => path.relative(dir, f))
+  const places = teach().map(f => path.relative(dir, f).replaceAll(path.sep, '/'))
   assert.deepEqual(places, ['claude/skills/pixel-crew/SKILL.md', '.gemini/config/skills/pixel-crew/SKILL.md'])
   const file = path.join(dir, places[0]), text = fs.readFileSync(file, 'utf8')
   assert.ok(text.match(/^description: (.*)$/m)[1].length < 260, 'this line is in every talk, so it is short')

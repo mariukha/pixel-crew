@@ -24,7 +24,7 @@ async function everyone(port) {
 const called = s => s.name || s.title || s.project
 /** The end of an id: the beginnings of those of Codex are alike when they were made at about the same time. */
 const short = id => `${id.split(':')[0]}:${id.slice(-8)}`
-const within = (a, b) => Boolean(a && b) && (a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`))
+const within = (a, b) => { const [x, y] = [a, b].map(d => `${d ?? ''}`.replaceAll('\\', '/')); return Boolean(x && y) && (x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`)) }
 
 export async function whoIsHere(port, cwd = process.cwd(), now = Date.now()) {
   const mine = me(), { sessions } = await everyone(port)
@@ -32,7 +32,7 @@ export async function whoIsHere(port, cwd = process.cwd(), now = Date.now()) {
     .sort((a, b) => within(b.cwd, cwd) - within(a.cwd, cwd) || BUSY.has(b.state) - BUSY.has(a.state) || b.updated - a.updated)
   if (!rows.length) return 'Nobody else has worked in the last three hours.'
   const lines = rows.slice(0, 12).map(s => {
-    const files = s.files.slice(-5).map(f => f.startsWith(`${s.cwd}/`) ? f.slice(s.cwd.length + 1) : f)
+    const files = s.files.slice(-5).map(f => f.startsWith(`${s.cwd}/`) || f.startsWith(`${s.cwd}\\`) ? f.slice(s.cwd.length + 1) : f)
     return `- ${short(s.id)} "${oneLine(called(s).split(/ ## /)[0], 60)}" ${BUSY.has(s.state) ? 'WORKS NOW' : s.state}${within(s.cwd, cwd) ? ', in this folder' : `, in ${s.cwd || '?'}`}${files.length ? `, changed ${files.join(', ')}${s.files.length > 5 ? ` and ${s.files.length - 5} more` : ''}` : ''}`
   })
   return `${lines.join('\n')}${rows.length > 12 ? `\nand ${rows.length - 12} more` : ''}`

@@ -41,9 +41,10 @@ export class Changes {
 export async function uncommitted(cwd, files) {
   const git = async (...args) => (await run('git', ['-c', 'core.fsmonitor=false', '-c', 'core.quotepath=false', ...args], { cwd, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, maxBuffer: 1 << 26, timeout: 30_000 })).stdout
   let top
-  try { top = (await git('rev-parse', '--show-toplevel')).trim() } catch { return null }
-  const real = f => { try { return path.join(fs.realpathSync(path.dirname(f)), path.basename(f)) } catch { return f } }
-  const names = [...new Set(files.map(f => path.relative(top, real(path.resolve(cwd, f)))))].filter(f => f && !f.startsWith('..') && !path.isAbsolute(f)).slice(-60)
+  // Windows has short and long names for one folder, and only the real one can be compared
+  try { top = fs.realpathSync.native((await git('rev-parse', '--show-toplevel')).trim()) } catch { return null }
+  const real = f => { try { return path.join(fs.realpathSync.native(path.dirname(f)), path.basename(f)) } catch { return f } }
+  const names = [...new Set(files.map(f => path.relative(top, real(path.resolve(cwd, f)))))].filter(f => f && !f.startsWith('..') && !path.isAbsolute(f)).map(f => f.replaceAll(path.sep, '/')).slice(-60)
   const first = await git('rev-parse', '-q', '--verify', 'HEAD').then(() => 'HEAD', () => '4b825dc642cb6eb9a060e54bf8d69288fbee4904') // or the empty tree
   const found = []
   for (const name of names) {
