@@ -33,7 +33,7 @@ function show() {
   chosenId = picked ?? (order[0]?.state === 'ask' || !order.some(s => s.id === chosenId && present(s)) ? order[0]?.id ?? null : chosenId)
   arrange(here, order, new Set(data.agents.filter(a => out(a.key)).map(a => a.key)))
   for (const p of people.values()) if (p.session) { p.title = called(p.session); p.words = speech(p.session, true) }
-  hand(); header(); list(order); chat(); one(); call()
+  hand(); header(); dock(here); list(order); chat(); call()
 }
 function empty(text) { let e = $('empty'); if (!text) return e?.remove(); if (!e) stage.append(e = el('p', { id: 'empty' })); e.textContent = text }
 function toast(text, undo) {
@@ -54,16 +54,29 @@ function renew(id, state, make) {
 }
 const button = (key, cls, text, onclick) => { const b = el('button', { type: 'button', className: cls, textContent: text, onclick }); b.dataset.key = key; return b }
 
+const withIcon = (b, name, text) => { if (b.dataset.said === language + text) return b; b.dataset.said = language + text; b.replaceChildren(icon(name), el('span', { textContent: text })); b.ariaLabel = text; return b }
+
 // ---- the top line
 function header() {
-  $('new').textContent = W.create; $('newteam').textContent = W.team; $('newteam').hidden = !data.agents.some(a => a.teams); $('new').hidden = !data.agents.some(a => a.starts)
+  withIcon($('new'), 'plus', W.create); withIcon($('newteam'), 'team', W.team); $('newteam').hidden = !data.agents.some(a => a.teams); $('new').hidden = !data.agents.some(a => a.starts)
   $('demo').hidden = !made_up; $('demo').textContent = W.demo
-  $('help').textContent = W.help
-  $('look').textContent = W.look; $('bell').textContent = W.bell; $('bell').title = W.bell_tip; $('bell').setAttribute('aria-pressed', ring)
-  const rows = data.agents.filter(a => a.spring?.length).map(a => [a.name, a.spring.reduce((x, y) => y.left < x.left ? y : x)])
-  renew('limits', rows, () => rows.map(([name, r]) => {
-    const u = el('u', {}); u.style.width = `${r.left}%`; if (r.left <= 40) u.style.background = r.left <= 15 ? '#ff5a45' : '#f4c22c'
-    return el('span', { title: `${name}: ${r.left}%${W.least}${r.resets ? `, ${W.out}${clock(r.resets)}` : ''}` }, name, el('i', {}, u), r.left === 0 && r.resets ? W.out + clock(r.resets) : `${r.left}%`)
+  withIcon($('look'), 'look', W.look).title = W.look; withIcon($('bell'), 'bell', W.bell).title = W.bell_tip; withIcon($('help'), 'help', W.help).title = W.help; $('bell').setAttribute('aria-pressed', ring)
+  const rows = data.agents.filter(a => a.spring?.length).map(a => [a.name, a.spring.map(r => [r.label, r.left, r.resets])])
+  // Each tool has a limit for some hours and one for the week. Both are shown, because either can stop you
+  renew('limits', rows, () => rows.map(([name, all]) => el('div', {}, el('b', { textContent: name.replace(/ CLI$/, '') }), ...all.map(([label, left, resets]) => {
+    const i = el('i', { ariaHidden: true }, ...Array.from({ length: 10 }, (_, n) => el('u', { className: n < Math.ceil(left / 10) ? 'on' : '' }))); i.style.setProperty('--k', left <= 15 ? 'var(--red)' : left <= 40 ? 'var(--gold)' : 'var(--green)')
+    const span = /^(\d+) hours?$/.exec(label)?.[1]
+    return el('span', { title: `${left}%${W.least}${resets ? `, ${W.renews}${clockDay(resets)}` : ''}` }, el('em', { textContent: span ? span + W.hours : label === 'week' ? W.week : W.limit_ }), i, left === 0 && resets ? W.out + clock(resets) : `${left}%`)
+  }))))
+}
+const clockDay = t => t - Date.now() < 20 * 3_600_000 ? clock(t) : new Date(t).toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** Everyone in the room under it, so the one you need is a click away. */
+function dock(here) {
+  const all = here.slice(0, MOST)
+  renew('dock', [chatId, teamId, all.map(s => [s.id, called(s), speech(s), group(s), wearOf(s)])], () => all.map(s => {
+    const b = button(`dock:${s.id}`, ['ask', 'works', '', 'done'][group(s)] ?? '', '', () => openChat(s.id)); b.append(portraitOf(s), el('b', { textContent: called(s) }), el('span', { textContent: speech(s, true) }))
+    b.title = `${called(s)}: ${speech(s)}`; b.setAttribute('aria-pressed', s.id === chatId || Boolean(teamId && s.team?.id === teamId)); return b
   }))
 }
 
@@ -72,10 +85,10 @@ function list(order) {
   $('find').hidden = order.length < 9 && !search; $('find').placeholder = W.find; $('find').ariaLabel = W.find
   const found = order.filter(s => !search || [called(s), s.title, s.project, tool(s.agent)?.name].join(' ').toLowerCase().includes(search))
   const crews = data.teams.filter(t => !search || t.task.toLowerCase().includes(search)).map(t => [t.id, t.task.replace(/\s+/g, ' ').slice(0, 120), standing(t), t.status === 'waiting' ? ' ask' : '', t.cwd.split(/[\\/]/).pop()])
-  const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
   // Asked once, when the program lives in the notch
   const once_ = !data.app || made_up ? null : data.app.login === null ? 'login' : !data.taught && keep.get('teach') !== 'no' ? 'teach' : null
-  const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state])
+  const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
+  const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state, wearOf(s)])
   const over = order.filter(present).length - MOST
   renew('list', [once_, door, crews, rows, chosenId, homes, over, search], () => {
     const parts = [0, 1, 2, 3, 4].flatMap(g => {
@@ -83,14 +96,14 @@ function list(order) {
       if (!mine.length) return []
       const more = g === 3 && mine.length > 1 ? button('all-home', 'link', W.all_home, () => home(mine.map(r => r[0]))) : g === 4 && !search ? button('homes', 'link', homes ? W.hide : W.show, () => { homes = !homes; show() }) : null
       return [el('div', {}, el('h2', {}, `${W.groups[g] ?? W.at_home} (${mine.length})`, more), ...open ? mine.map(([id, , name, text, time, agent]) => {
-        const dot = el('i', { title: tool(agent)?.name ?? '' }); dot.style.background = kind(agent).shirt
+        const dot = portraitOf(data.sessions.find(s => s.id === id)); dot.title = tool(agent)?.name ?? ''
         const b = button(id, `row${g ? '' : ' ask'}`, '', () => openChat(id)); b.append(dot, el('b', { textContent: name }), el('em', { textContent: time }), el('span', { textContent: text }))
         b.setAttribute('aria-pressed', id === chosenId)
         return b
       }) : [])]
     })
     if (crews.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.teams} (${crews.length})` }), ...crews.map(([id, name, text, ask, where]) => {
-      const dot = el('i', {}); dot.style.background = '#f4c22c'
+      const dot = icon('team')
       const b = button(`team:${id}`, `row${ask}`, '', () => openTeam(id)); b.append(dot, el('b', { textContent: name }), el('em', { textContent: where }), el('span', { textContent: text }))
       return b
     })))
@@ -98,7 +111,7 @@ function list(order) {
       if (once_ === 'login') await send('login', { yes }); else if (yes) { await send('teach', { yes }); toast(W.taught) } else keep.set('teach', 'no')
     }))))))
     if (door.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.invites} (${door.length})` }), ...door.map(([id, name, text]) => {
-      const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(el('i', {}), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
+      const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(icon('home'), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
       return b
     })))
     if (search && !rows.length && !crews.length) parts.push(el('p', { className: 'none', textContent: W.nothing }))
@@ -153,27 +166,67 @@ function post() {
     if (s) writeTo(s, text).then(ok => ok || back()); else back()
   }
 }
+const backTo = does => { const b = button('back', 'tool', '', does); b.append(icon('back')); b.title = b.ariaLabel = W.all; return b }
+/** Who may take the work over. */
+function passMenu(s, starts) {
+  const d = el('details', { className: 'menu' }), top = el('summary', { className: 'btn soft small' }, icon('pass'), el('span', { textContent: W.pass_short }))
+  const line = (picture, name, note, does) => el('button', { type: 'button', onclick: () => { d.open = false; does() } }, picture, name, note && el('small', { textContent: note }))
+  d.append(top, el('div', { className: 'card' }, el('p', { textContent: s.state === 'done' ? W.give_done : sleeps(s) ? W.give_limit : W.give }),
+    ...starts.map(a => { const none = out(a.key), left = least(a); return line(portraitOf({ agent: a.key, id: a.key }), a.name, none ? none.resets ? W.out + clock(none.resets) : '0%' : left !== null && `${left}%`, () => pass(s.id, a.key)) }),
+    data.agents.some(a => a.teams) && line(icon('team'), W.team_of, null, () => newTeam(s.id))))
+  return d
+}
+document.addEventListener('click', e => { for (const m of document.querySelectorAll('.menu[open]')) if (!m.contains(e.target)) m.open = false })
+
+/** The few marks that agents use most: code, bold, lists and headings. */
+function rich(text) {
+  const inline = t => t.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).filter(Boolean).map(x => x.length > 2 && x[0] === '`' ? el('code', { textContent: x.slice(1, -1) }) : x.startsWith('**') && x.length > 4 ? el('b', { textContent: x.slice(2, -2) }) : x)
+  return text.split(/(```[^\n]*\n[\s\S]*?(?:```|$))/).filter(x => x.trim()).flatMap(part => part.startsWith('```') ? [el('pre', { textContent: part.replace(/^```[^\n]*\n/, '').replace(/\n?```$/, '') })] : part.trim().split(/\n{2,}/).flatMap(block => {
+    const out_ = []
+    for (const l of block.split('\n')) {
+      const item = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(l), head = /^#{1,6}\s+(.*)$/.exec(l), last = out_.at(-1)
+      if (item) { if (last?.tagName !== 'UL') out_.push(el('ul', {})); out_.at(-1).append(el('li', {}, ...inline(item[1]))) }
+      else if (head) out_.push(el('h4', {}, ...inline(head[1])))
+      else if (last?.tagName === 'P') last.append('\n', ...inline(l)); else out_.push(Object.assign(el('p', {}, ...inline(l)), { style: 'white-space:pre-wrap' }))
+    }
+    return out_
+  }))
+}
+/** One message. A long one shows its beginning, and the rest when you want it. */
+function bubble(cls, text, most) {
+  const long = text.length > most, box = el('div', { className: 'in' }, ...rich(text)), e = el('div', { className: `word ${cls}${long ? ' long' : ''}` }, box)
+  if (long) { const m = el('button', { type: 'button', className: 'more_', textContent: W.whole_text, onclick: () => { m.textContent = e.classList.toggle('long') ? W.whole_text : W.less_text } }); e.append(m) }
+  return e
+}
 function privateChat(s) {
   const g = group(s), free = idle(s), own = s.agent === 'own' || !tool(s.agent)?.teams, asker = s.from && data.sessions.find(o => o.id === s.from && o.agent !== 'own')
-  renew('chathead', [s.id, '|', called(s), speech(s), s.chat, few(s.agent), s.used, s.model, g], () => [
-    button('back', 'link', W.all, () => { chatId = null; show() }),
-    el('h2', { textContent: called(s) }),
-    el('p', { textContent: [tool(s.agent)?.name, s.model, s.used > 500 && Math.max(1, Math.round(s.used / 1000)) + W.tokens].filter(Boolean).join(', ') }),
-    el('p', { className: `now${s.state === 'ask' ? ' ask' : ''}`, textContent: speech(s) }),
-    few(s.agent) && el('p', { textContent: few(s.agent) }), s.chat?.error && el('p', { className: 'now ask', textContent: W.bad + say(s.chat.error) }), s.chat?.note && el('p', { className: 'now ask', textContent: say(s.chat.note) }),
-    s.chat?.on && el('div', { className: 'acts' }, button('hush', 'btn soft', W.stop, () => act(() => send('hush', { session: s.id })))),
+  if (!(renaming === s.id && $('chathead').querySelector('input'))) renew('chathead', [s.id, '|', renaming, called(s), speech(s), s.chat, few(s.agent), s.used >> 10, s.model, s.cwd, s.helpers, wearOf(s), g], () => [
+    backTo(() => { chatId = null; show() }),
+    portraitOf(s),
+    el('h2', {}, renaming === s.id ? nameField(s) : Object.assign(button('name', '', called(s), () => { renaming = s.id; show(); $('chathead').querySelector('input')?.select() }), { title: W.rename })),
+    el('p', { className: `now ${['ask', '', '', 'done'][g] ?? ''}`, textContent: speech(s) + (s.helpers > 0 ? `. ${W.helpers}${s.helpers}` : '') }),
+    el('p', { title: s.cwd, textContent: [tool(s.agent)?.name, s.model, s.cwd ? s.cwd.split(/[\\/]/).pop() : s.project, s.used > 500 && Math.max(1, Math.round(s.used / 1000)) + W.tokens].filter(Boolean).join(', ') }),
+    few(s.agent) && el('p', { className: 'bad', textContent: few(s.agent) }), s.chat?.error && el('p', { className: 'bad', textContent: W.bad + say(s.chat.error) }), s.chat?.note && el('p', { className: 'bad', textContent: say(s.chat.note) }),
+    s.chat?.on && el('div', { className: 'acts' }, button('hush', 'btn soft small', W.stop, () => act(() => send('hush', { session: s.id })))),
+  ])
+  $('chathead').className = ''
+  const starts = data.agents.filter(a => a.starts), still = s.state !== 'ask' && !BUSY.includes(s.state)
+  renew('chatacts', [s.id, '|', g, own, still, s.files.length, starts.map(a => [a.key, out(a.key)?.resets])], () => [
+    !own && Object.assign(withIcon(button('go', 'btn soft small', '', () => go(s)), 'window', W.win), { title: W.go }),
+    !own && starts.length > 0 && passMenu(s, starts),
+    s.files.length > 0 && !own && Object.assign(withIcon(button('diff', 'btn soft small', '', () => changes(s)), 'diff', `${W.diff_short} ${s.files.length}`), { title: s.files.join('\n') }),
+    g !== 4 && still && !inTeam(s) && Object.assign(withIcon(button('home', 'btn soft small', '', () => home([s.id])), 'home', W.leave_short), { title: W.leave }),
   ])
   renew('talk', [s.id, '|', talk?.now, talk?.talk.length, language], () => {
     if (!talk) return []
     const parts = talk.cut ? [el('p', { className: 'none', textContent: W.beginning })] : []
     let did = []
-    const flush = () => { if (did.length) { const d = el('details', {}, el('summary', { textContent: W.actions + did.length }), ...did.map(t => el('div', { textContent: t }))); parts.push(d); did = [] } }
+    const flush = () => { if (did.length) { const d = el('details', {}, el('summary', {}, icon('did'), W.actions + did.length), ...did.map(t => el('div', { textContent: t }))); parts.push(d); did = [] } }
     for (const m of talk.talk) {
       if (m.who === 'did') { did.push(say(m.text)); continue }
       flush()
-      const you = m.who === 'user', text = plain(m.text), e = el('div', { className: `word${you ? ' you' : ''}${text.length > (you ? 500 : 1800) ? ' long' : ''}`, onclick: () => e.classList.remove('long') }, text)
-      if (!you) e.style.setProperty('--who', kind(s.agent).shirt)
-      parts.push(e)
+      const you = m.who === 'user'
+      parts.push(bubble(you ? 'you' : '', m.text.trim(), you ? 420 : 2400))
     }
     flush()
     return parts
@@ -182,11 +235,11 @@ function privateChat(s) {
     later.has(s.id) && `${W.later}${later.get(s.id).slice(0, 120)} `, later.has(s.id) && button('unsend', 'link', W.later_no, () => { notes_.set(s.id, later.get(s.id)); if (!$('write').children[0].value) $('write').children[0].value = later.get(s.id); later.delete(s.id); show() }),
     own ? W.no_write : later.has(s.id) ? null : s.chat?.on || BUSY.includes(s.state) ? W.its_busy : s.state === 'ask' ? W.ask_there : s.context > 80_000 ? `${W.long} ` : null,
     !own && free && s.context > 80_000 && button('fresh', 'link', W.fresh_one, () => pass(s.id, s.agent)),
-    !own && free && asker && s.reply && button('answer', 'btn soft', W.answer_to + called(asker), () => writeTo(asker, `${W.answer_from}\n\n${s.reply}`)),
+    !own && free && asker && s.reply && button('answer', 'btn soft small', W.answer_to + called(asker), () => writeTo(asker, `${W.answer_from}\n\n${s.reply}`)),
   ])
   $('write').hidden = own; $('may').hidden = own || s.agent === 'codex'
   const [text, go] = $('write').children
-  go.textContent = free || s.state === 'ask' ? W.send : W.when_free; go.disabled = s.state === 'ask'; text.placeholder = text.ariaLabel = W.write_one + called(s)
+  withIcon(go, 'send', free || s.state === 'ask' ? W.send : W.when_free); go.disabled = s.state === 'ask'; text.placeholder = text.ariaLabel = W.write_one + called(s)
   $('may').lastChild.textContent = W.may_short; $('may').title = W.may; $('may').firstChild.checked = keep.get(`may:${s.id}`) === 'yes'
 }
 async function writeTo(s, text, force) {
@@ -207,19 +260,20 @@ function chat() {
   $('write').hidden = false; $('may').hidden = true; $('foot').replaceChildren(); shown.foot = null; $('write').children[1].disabled = false
   const works = t.status === 'working', order = team => act(() => send(team, { id: t.id }))
   renew('chathead', [t.id, '|', standing(t), Object.values(t.roles).map(r => r.agent), t.status, data.agents.length], () => [
-    button('back', 'link', W.all, () => { teamId = null; show() }),
+    backTo(() => { teamId = null; show() }),
     el('h2', { textContent: t.task, title: t.task }),
     el('p', { textContent: Object.entries(t.roles).map(([r, x]) => `${W.roles[r]} ${tool(x.agent)?.name ?? x.agent}${x.model || x.effort ? ` (${[x.model && (tool(x.agent)?.models?.find(m => m.id === x.model)?.name ?? x.model), x.effort && W.efforts[x.effort]].filter(Boolean).join(', ')})` : ''}`).join(', ') }),
     el('p', { className: `now${['waiting', 'rounds', 'error'].includes(t.status) ? ' ask' : ''}`, textContent: standing(t) }),
-    el('div', { className: 'acts' }, works && button('stop', 'btn soft', W.stop, () => order('teamstop')),
-      ['stopped', 'error', 'rounds'].includes(t.status) && button('on', 'btn', W.go_on, () => order('teamgo')),
+    el('div', { className: 'acts' }, works && button('stop', 'btn soft small', W.stop, () => order('teamstop')),
+      ['stopped', 'error', 'rounds'].includes(t.status) && button('on', 'btn small', W.go_on, () => order('teamgo')),
       !works && button('remove', 'link', W.remove, () => { if (confirm(W.sure)) { teamId = null; order('teamremove') } })),
     t.status === 'error' && el('p', { textContent: W.instead }),
-    t.status === 'error' && el('div', { className: 'acts' }, ...data.agents.filter(a => a.teams && a.key !== t.roles[t.next].agent).map(a => button(`swap-${a.key}`, 'btn soft', a.name, () => act(() => send('teamgo', { id: t.id, swap: { role: t.next, agent: a.key } }))))),
+    t.status === 'error' && el('div', { className: 'acts' }, ...data.agents.filter(a => a.teams && a.key !== t.roles[t.next].agent).map(a => button(`swap-${a.key}`, 'btn soft small', a.name, () => act(() => send('teamgo', { id: t.id, swap: { role: t.next, agent: a.key } }))))),
   ])
+  $('chathead').className = 'crew'; $('chatacts').replaceChildren(); shown.chatacts = null
   const box = $('talk'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 40
   renew('talk', [t.id, '|', t.talk.length, works && t.next], () => [...t.talk.map(m => {
-    const you = m.who === 'you', word = [...m.text.matchAll(VERDICT)].at(-1)?.[1].toUpperCase(), e = el('div', { className: `word${you ? ' you' : ''}` }, el('b', {}, you ? W.you + (m.to ? W.only_for + (tool(t.roles[m.to]?.agent)?.name ?? '') : '') : W.roles[m.who], el('small', { textContent: ` ${you ? '' : `${tool(m.agent)?.name ?? m.agent}, `}${clock(m.at)}` })), plain(m.text.replace(VERDICT, '')),
+    const you = m.who === 'you', word = [...m.text.matchAll(VERDICT)].at(-1)?.[1].toUpperCase(), e = el('div', { className: `word${you ? ' you' : ''}` }, el('b', {}, you ? W.you + (m.to ? W.only_for + (tool(t.roles[m.to]?.agent)?.name ?? '') : '') : W.roles[m.who], el('small', { textContent: ` ${you ? '' : `${tool(m.agent)?.name ?? m.agent}, `}${clock(m.at)}` })), bubble('', m.text.replace(VERDICT, '').trim(), 2400).firstChild,
       m.who === 'checker' && word && el('b', { textContent: W.verdicts[word] }),
       m.files?.length > 0 && el('small', { className: 'end', title: m.files.join('\n'), textContent: `${W.changed}${m.files.slice(0, 6).join(', ')}${m.files.length > 6 ? ` +${m.files.length - 6}` : ''}` }))
     if (!you) e.style.setProperty('--who', kind(m.agent).shirt)
@@ -230,7 +284,7 @@ function chat() {
   if (to.dataset.for !== who) { to.dataset.for = who; to.replaceChildren(option('', W.to_all), ...Object.entries(t.roles).map(([r, x]) => option(r, `${W.roles[r]}: ${tool(x.agent)?.name ?? x.agent}`))); to.ariaLabel = W.to_all }
   to.hidden = Object.keys(t.roles).length < 2; to.title = W.private_note
   const [text, go] = $('write').children
-  text.placeholder = text.ariaLabel = W.write_team; go.textContent = W.send
+  text.placeholder = text.ariaLabel = W.write_team; withIcon(go, 'send', W.send)
 }
 $('write').onsubmit = e => {
   e.preventDefault()
@@ -276,6 +330,7 @@ function newTeam(from) {
   }
   const text = el('textarea', { className: 'short', required: true, value: s ? '' : draft.team ?? '', placeholder: W.example, oninput: () => { if (!s) draft.team = text.value; read(text.value) } }), may = el('input', { type: 'checkbox', checked: keep.get('may') === 'yes' })
   const thrift = el('input', { type: 'checkbox', checked: keep.get('thrift') !== 'no' }), warn = el('p', { className: 'bad', hidden: true }), check = () => { const o = data.sessions.find(o => o.cwd === place.value() && (BUSY.includes(o.state) || o.state === 'ask')); warn.hidden = !o; if (o) warn.textContent = W.same_folder + called(o) }
+  let roles_
   const place = folderField(s?.cwd, check)
   check()
   dialog(s ? `${W.team_of}: ${called(s)}` : W.team, form(async () => {
@@ -284,8 +339,11 @@ function newTeam(from) {
     keep.set('thrift', thrift.checked ? 'yes' : 'no'); chatId = null
     keep.set('roles', JSON.stringify({ ...Object.fromEntries(Object.entries(roles).map(([r, x]) => [r, x.agent])), how: roles })); keep.set('may', may.checked ? 'yes' : 'no'); draft.team = ''; teamId = d.id
     return { said: W.team_started }
-  }, W.start, field(W.team_task, text), ...place.parts, warn, el('div', { className: 'roles' }, el('span', {}), el('span', {}), el('small', { textContent: W.model }), el('small', { textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), note,
-    el('p', { className: 'small', textContent: W.team_note }), el('label', { className: 'check' }, thrift, W.thrift), el('p', { className: 'small', textContent: W.thrift_note }), el('label', { className: 'check' }, may, W.may), el('p', { className: 'small', textContent: W.may_note })))
+  }, W.start, field(W.team_task, text), ...place.parts, warn, roles_ = el('div', { className: 'roles' }, el('span', { className: 'how_' }), el('span', { className: 'how_' }), el('small', { className: 'how_', textContent: W.model }), el('small', { className: 'how_', textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), note,
+    el('label', { className: 'check' }, thrift, W.thrift), el('p', { className: 'small', textContent: W.thrift_note }), el('label', { className: 'check' }, may, W.may), el('p', { className: 'small', textContent: W.may_note }), el('p', { className: 'small', textContent: W.team_note })))
+  for (const [, , how] of pickers) { how.model.classList.add('how_'); how.effort.classList.add('how_') }
+  const models = el('button', { type: 'button', className: 'link', textContent: W.pick_models, onclick: () => { roles_.classList.add('all'); models.remove() } }); models.style.margin = '-4px 0 14px'
+  roles_.after(models)
   text.focus()
 }
 
@@ -296,38 +354,7 @@ const home = ids => act(async () => {
   toast(W.went, () => act(() => send('home', { sessions: ids, back: true })))
 })
 
-// ---- the chosen one: what it does, what it said, and the next step that makes sense
-function one() {
-  const s = data.sessions.find(s => s.id === chosenId)
-  if (!s) return renew('one', null, () => [])
-  if (renaming === s.id && $('one').querySelector('input')) return // you are typing there
-  const g = group(s), starts = data.agents.filter(a => a.starts), own = s.agent === 'own', still = s.state !== 'ask' && !BUSY.includes(s.state)
-  // The part before | says whether it is still the same one, so that reading is not interrupted
-  renew('one', [s.id, '|', renaming, called(s), speech(s), s.title, s.reply, s.files, s.helpers, g, teamOf(s)?.status, starts.map(a => [a.key, out(a.key)?.resets]), chatId === s.id], () => [
-    el('div', {},
-      el('h2', {}, renaming === s.id ? nameField(s) : Object.assign(button('name', '', called(s), () => { renaming = s.id; show(); $('one').querySelector('input')?.select() }), { title: W.rename })),
-      el('p', { textContent: `${own ? '' : `${tool(s.agent)?.name}, `}${s.model ? `${s.model}, ` : ''}${s.cwd || s.project}` }),
-      s.title !== called(s) && el('p', { textContent: W.told + s.title }),
-      el('p', { className: 'text', textContent: plain(s.reply) || W.silent })),
-    el('div', {},
-      el('p', { className: `state ${s.state}`, textContent: speech(s) }),
-      s.state === 'ask' && !own && !s.team && el('p', { textContent: W.answer }),
-      s.helpers > 0 && el('p', { textContent: W.helpers + s.helpers }),
-      el('div', { className: 'acts' },
-        s.team && teamOf(s) && button('talk', 'btn', W.to_team, () => openTeam(s.team.id)),
-        chatId !== s.id && !teamOf(s) && button('chat', 'btn', W.write_one.replace(/[:\s]+$/, ''), () => openChat(s.id)),
-        !own && !inTeam(s) && button('go', 'btn soft', W.go, () => go(s)),
-        g !== 4 && still && !inTeam(s) && button('home', 'link', W.leave, () => home([s.id]))),
-      !own && !inTeam(s) && starts.length > 0 && el('p', { textContent: g === 2 && sleeps(s) ? W.give_limit : s.state === 'done' ? W.give_done : W.give }),
-      !own && !inTeam(s) && starts.length > 0 && el('div', { className: 'acts' }, ...starts.map(a => {
-        const b = button(`to-${a.key}`, 'btn soft', a.name, () => pass(s.id, a.key)), empty = out(a.key)
-        if (empty) b.append(el('small', { textContent: empty.resets ? W.out + clock(empty.resets) : '0%' }))
-        return b
-      }), data.agents.some(a => a.teams) && button('team', 'link', W.team_of, () => newTeam(s.id))),
-      s.files.length > 0 && el('p', { title: s.files.join('\n'), textContent: `${W.files}${s.files.length}. ${s.files.slice(-4).map(f => f.split(/[\\/]/).pop()).join(', ')}` }),
-      s.files.length > 0 && !own && button('diff', 'btn soft', W.diff, () => changes(s))),
-  ])
-}
+// ---- one agent
 function nameField(s) {
   const input = el('input', { value: s.name ?? '', maxLength: 40, placeholder: called({ ...s, name: null }), ariaLabel: W.called })
   let over = false
@@ -372,13 +399,14 @@ function dialog(title, ...parts) {
   const box = $('box')
   if (box.open) box.close()
   box.className = ''
-  box.replaceChildren(el('h2', { id: 'title', textContent: title }), ...parts.filter(Boolean)); box.showModal()
+  const x = el('button', { type: 'button', className: 'tool', ariaLabel: W.close, title: W.close, onclick: close }, icon('close'))
+  box.replaceChildren(el('div', { className: 'top' }, el('h2', { id: 'title', textContent: title }), x), ...parts.filter(Boolean)); box.showModal()
 }
 const close = () => $('box').close()
 const field = (label, input) => el('label', {}, label, input)
 function showCommand(command) {
   navigator.clipboard?.writeText(command).catch(() => {})
-  dialog(W.paste, el('code', { textContent: command }), el('button', { className: 'btn', textContent: W.close, onclick: close }))
+  dialog(W.paste, el('code', { className: 'line', textContent: command }), el('button', { className: 'btn', textContent: W.close, onclick: close }))
 }
 /** A form that stays open and says what is wrong when the server refuses. */
 function form(work, label, ...parts) {
@@ -392,7 +420,9 @@ function form(work, label, ...parts) {
   }, onkeydown: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) f.requestSubmit() } }, ...parts.filter(Boolean), bad, go, el('button', { type: 'button', className: 'link', textContent: W.cancel, onclick: close }))
   return Object.assign(f, { go, bad })
 }
-const choices = (name, options, value, change) => el('div', { className: 'kinds' }, ...options.map(([v, label, small]) => el('label', {}, el('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => change(v) }), label, small && el('small', { textContent: ` ${small}` }))))
+const choices = (name, options, value, change) => el('div', { className: 'kinds' }, ...options.map(([v, label, small]) => el('label', {}, el('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => change(v) }), name === 'tool' && portraitOf({ agent: v, id: v }), label, small && el('small', { textContent: ` ${small}` }))))
+/** What most people leave as it is. */
+const fold = (label, open, ...parts) => el('details', { className: 'fold', open }, el('summary', { textContent: label }), ...parts.filter(Boolean))
 const kinds = (value, change) => choices('tool', data.agents.filter(a => a.starts).map(a => [a.key, a.name, out(a.key) && (out(a.key).resets ? W.out + clock(out(a.key).resets) : '0%')]), value, change)
 
 /** A folder: the known ones are one click away. */
@@ -407,7 +437,7 @@ function folderField(first, change = () => {}) {
     try { const d = await send('folder', { from: cwd.value, words: W.choose_words }); if (d.path) { cwd.value = d.path; mark() } } catch (e) { toast(W.bad + say(e.message)) }
     pick_.disabled = false
   } })
-  pick_.append(W.choose)
+  pick_.append(icon('folder'), W.choose)
   return { value: () => cwd.value, parts: [field(W.folder, el('span', { className: 'pathline' }, cwd, !made_up && pick_)), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
 }
 /** Where the new agent lives: on the page, or in a terminal of its own. */
@@ -429,7 +459,7 @@ function create() {
     const d = await send('start', { agent, cwd: place.value(), text: text.value, name: name.value, ...how.value(), ...where.value() })
     where.keep(); keep.set('tool', agent); keepHow(agent, how.value()); draft.text = draft.name = ''
     return d
-  }, W.start, kinds(agent, v => { agent = v; how.set(v) }), howParts(how), field(W.task, text), ...place.parts, field(W.called, name), ...where.parts))
+  }, W.start, field(W.task, text), kinds(agent, v => { agent = v; how.set(v) }), ...place.parts, fold(W.options, false, howParts(how), field(W.called, name), ...where.parts)))
   text.focus()
 }
 /** The note is written from the log. You may change it before the next agent gets it. */
@@ -450,7 +480,7 @@ function pass(id, to, invite, all) {
   }
   const f = form(() => send('pass', { session: id, to, text: text.value, name: name.value, whole: whole.checked, invite: invite?.id, ...how.value(), ...where.value() }).then(d => { where.keep(); return d }), invite ? W.let_in : W.pass,
     !invite && choices('job', [['go_on', W.on], ['review', W.check]], job, v => { job = v; fill() }), warn, text,
-    el('p', { textContent: tool(to).name + W.note + (out(to) ? ` ${W.sleeps}` : few(to) && ` ${few(to)}`) }), el('label', { className: 'check' }, whole, W.whole), howParts(how), field(W.called, name), ...where.parts, invite && el('p', {}, el('button', { type: 'button', className: 'link', textContent: W.refuse, onclick: () => { close(); act(() => send('refuse', { invite: invite.id })) } })))
+    el('p', { textContent: tool(to).name + W.note + (out(to) ? ` ${W.sleeps}` : few(to) && ` ${few(to)}`) }), el('label', { className: 'check' }, whole, W.whole), fold(W.options, false, howParts(how), field(W.called, name), ...where.parts), invite && el('p', {}, el('button', { type: 'button', className: 'link', textContent: W.refuse, onclick: () => { close(); act(() => send('refuse', { invite: invite.id })) } })))
   dialog(W.title[0] + called(s) + W.title[1] + W.fresh + tool(to).name, f)
   fill()
 }
@@ -507,7 +537,7 @@ function help() {
 function call() {
   const now = new Map(data.sessions.map(s => [s.id, s])), asking = [...now.values()].filter(s => s.state === 'ask' && present(s))
   document.title = asking.length ? `(${asking.length}) Pixel Crew` : 'Pixel Crew'
-  icon(asking.length > 0)
+  badge(asking.length > 0)
   if (ring && before) for (const s of now.values()) {
     const old = before.get(s.id)
     if (!old || old.state === s.state) continue
@@ -536,7 +566,7 @@ function ding(loud) {
   }
 }
 let iconNow = null
-function icon(red) {
+function badge(red) {
   if (iconNow === red) return
   iconNow = red
   const c = el('canvas', { width: 16, height: 16 }), x = c.getContext('2d'), dot = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h) }
@@ -574,11 +604,9 @@ function speak() {
   W = WORDS[language]
   document.documentElement.lang = language
   canvas.setAttribute('aria-label', W.scene)
-  $('languages').replaceChildren(...[['en', 'EN', 'English'], ['uk', 'UA', 'Українська'], ['pl', 'PL', 'Polski']].map(([code, short, name]) => {
-    const b = el('button', { type: 'button', lang: code, textContent: short, title: name, ariaLabel: name, onclick: () => { language = code; keep.set('language', code); speak(); show() } })
-    b.setAttribute('aria-pressed', code === language)
-    return b
-  }))
+  $('languages').replaceChildren(...[['en', 'EN', 'English'], ['uk', 'UA', 'Українська'], ['pl', 'PL', 'Polski']].map(([code, short, name]) => el('option', { value: code, textContent: short, title: name }))); $('languages').value = language
+  $('languages').ariaLabel = 'Language'
+  $('languages').onchange = e => { language = e.target.value; keep.set('language', language); speak(); show() }
 }
 function hint(text, e) {
   const box = $('tip')

@@ -14,7 +14,7 @@ const demo = (() => {
     [S('claude:2', 'Boss', 'bakery-shop', 'Find why the page is slow', 'Three helpers are looking at the pictures, the database and the styles.', { helpers: 3 }), LOOP.boss],
     [S('gemini:1', null, 'photo-diary', 'Write the help page', 'The first half is written.', { state: 'limit', detail: 'Out of limit', resets: back, files: ['docs/help.md'] })],
     [S('antigravity:1', null, 'weather-map', 'Read the translations and find mistakes', 'Polish is done, three corrections.'), LOOP.read],
-    [S('claude:3', null, 'weather-map', 'Make the map faster on phones', 'Done. It draws only the stations you can see.', { updated: START - 4 * MIN })],
+    [S('claude:3', null, 'weather-map', 'Make the map faster on phones', 'Done. It draws **only the stations you can see**.\n\n- the map opens in 0.4 seconds instead of 3\n- `map.js` is half as long\n\n```\nnpm test\n12 passed\n```', { updated: START - 4 * MIN })],
     [S('own:1', 'Night bot', 'home-server', 'Night bot', 'Copying photos, 214 of 900', { resume: '' }), LOOP.bot],
   ]
   const old = ['Check the payment page', 'Rename the old buttons', 'Describe the photos', 'Sort the invoices', 'Add a dark theme'].map((title, i) => S(`${['codex', 'claude', 'antigravity'][i % 3]}:old${i}`, null, 'weather-map', title, 'Done.', { updated: START - (i + 5) * 9 * MIN, home: true }))
@@ -51,7 +51,7 @@ const demo = (() => {
       const all = teams.map(follow)
       const row = (label, left, resets = null) => [{ label, left, resets }]
       return {
-        agents: [['claude', 'Claude Code', null], ['codex', 'Codex', row('5 hours', 38)], ['gemini', 'Gemini CLI', row('limit', 0, back)], ['antigravity', 'Antigravity', row('5 hours', 84)], ['own', 'Own', null]].map(([key, name, spring]) => ({ key, name, spring, starts: key !== 'own', teams: key !== 'own', models: MODELS[key] ?? [], efforts: key === 'gemini' || key === 'own' ? [] : ['low', 'medium', 'high'] })),
+        agents: [['claude', 'Claude Code', null], ['codex', 'Codex', [...row('5 hours', 38, back), ...row('week', 71, START + 90 * 60 * MIN)]], ['gemini', 'Gemini CLI', row('limit', 0, back)], ['antigravity', 'Antigravity', [...row('5 hours', 84, back), ...row('week', 52, START + 70 * 60 * MIN)]], ['own', 'Own', null]].map(([key, name, spring]) => ({ key, name, spring, starts: key !== 'own', teams: key !== 'own', models: MODELS[key] ?? [], efforts: key === 'gemini' || key === 'own' ? [] : ['low', 'medium', 'high'] })),
         teams: all.map(t => t.view), invites: asked && now() > 40 ? [{ id: 'i1', session: 'claude:2', to: 'codex', text: 'Look at the slow pictures on the start page' }] : [],
         sessions: [...all.flatMap(t => t.people), ...crew.filter(([s]) => !(s.born > now() - 1.5)).map(([s, steps], n) => {
           if (!steps || s.home) return s

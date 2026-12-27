@@ -53,6 +53,9 @@ async function send(what, body) {
   return d
 }
 
+/** The face of an agent, as he looks in the room. */
+const portraitOf = (s, size = 44) => { const c = el('canvas', { width: 44, height: 44 }); portrait(c, () => { g.setTransform(2, 0, 0, 2, 0, 0); const id = wearOf(s), w = WEARS[id]; person(11, 42, { ...face(s.agent, s.id), wear: id, ...w?.skin && { skin: w.skin } }, 'stand', 1) }); return c }
+
 // ---- the look
 const named = x => x.name[{ en: 0, uk: 1, pl: 2 }[language]] ?? x.name[0]
 const today = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 60_000) / 86_400_000) }

@@ -18,6 +18,7 @@ const WORDS = {
     teach_ask: "Teach your agents to work together?", teach_more: "They will see who does what, read each other's work and call each other. A small file, no limits used.", quit_busy: "Agents still work here. Quitting stops them.",
     
     choose: "Choose…", choose_words: "Where should the agent work?", login_more: "You can change it later in Help.",
+    hours: " hours", week: "week", limit_: "limit", renews: "renews ", win: "Window", pass_short: "Hand over", diff_short: "Changes", leave_short: "Home", whole_text: "Show all", less_text: "Show less", options: "More options", pick_models: "Choose models and thinking",
   },
   uk: {
     create: 'Новий агент', tool: 'Інструмент', folder: 'Папка', task: 'Що зробити?', called: 'Ім’я, якщо хочеш', start: 'Запустити', leave: 'Відпустити додому', helpers: 'Помічників: ', more: ' ще не в кімнаті',
@@ -37,6 +38,7 @@ const WORDS = {
     teach_ask: "Навчити агентів працювати разом?", teach_more: "Вони бачитимуть, хто що робить, читатимуть роботу одне одного й кликатимуть нових. Це маленький файл, ліміти не йдуть.", quit_busy: "Тут ще працюють агенти. Вихід їх зупинить.",
     
     choose: "Вибрати…", choose_words: "У якій папці працювати агентові?", login_more: "Потім це можна змінити в Довідці.",
+    hours: " год", week: "тиждень", limit_: "ліміт", renews: "оновиться ", win: "Вікно", pass_short: "Передати", diff_short: "Зміни", leave_short: "Додому", whole_text: "Показати все", less_text: "Згорнути", options: "Більше налаштувань", pick_models: "Вибрати моделі та роздуми",
   },
   pl: {
     create: 'Nowy agent', tool: 'Narzędzie', folder: 'Folder', task: 'Co ma zrobić?', called: 'Imię, jeśli chcesz', start: 'Uruchom', leave: 'Wyślij do domu', helpers: 'Pomocnicy: ', more: ' więcej nie ma w pokoju',
@@ -56,6 +58,7 @@ const WORDS = {
     teach_ask: "Nauczyć agentów pracować razem?", teach_more: "Zobaczą, kto co robi, przeczytają pracę innych i wezwą nowych. To mały plik, limity nie są zużywane.", quit_busy: "Agenci jeszcze tu pracują. Wyjście ich zatrzyma.",
     
     choose: "Wybierz…", choose_words: "W którym folderze ma pracować agent?", login_more: "Później zmienisz to w Pomocy.",
+    hours: " godz.", week: "tydzień", limit_: "limit", renews: "odnowi się ", win: "Okno", pass_short: "Przekaż", diff_short: "Zmiany", leave_short: "Do domu", whole_text: "Pokaż całość", less_text: "Zwiń", options: "Więcej ustawień", pick_models: "Wybierz modele i namysł",
   },
 }
 /** Finds who should do what in words like "Claude, write the code, and Gemini, check it". */

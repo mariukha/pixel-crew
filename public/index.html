@@ -8,18 +8,19 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top"><button id="new" class="btn" type="button"></button><button id="newteam" class="btn soft" type="button"></button><div id="limits"></div><span id="demo" hidden></span><button id="look" type="button"></button><button id="bell" type="button"></button><button id="help" type="button"></button><div id="languages"></div></header>
+<header id="top"><button id="new" class="btn" type="button"></button><button id="newteam" class="btn soft" type="button"></button><div id="limits"></div><span id="demo" hidden></span><nav><button id="look" class="tool" type="button"></button><button id="bell" class="tool" type="button"></button><button id="help" class="tool" type="button"></button><select id="languages"></select></nav></header>
 <main>
   <div id="stage"><canvas id="c" width="480" height="270" role="img"></canvas><div id="tip" hidden></div></div>
-  <section id="one"></section>
+  <div id="dock"></div>
 </main>
-<aside><input id="find" type="search" hidden><div id="list"></div><div id="chat" hidden><div id="chathead"></div><div id="talk" tabindex="0"></div><select id="to"></select><p id="foot"></p><form id="write"><textarea rows="2"></textarea><button class="btn"></button></form><label id="may"><input type="checkbox"><span></span></label></div></aside>
+<aside><input id="find" type="search" hidden><div id="list"></div><div id="chat" hidden><div id="chathead"></div><div id="chatacts"></div><div id="talk" tabindex="0"></div><select id="to"></select><p id="foot"></p><form id="write"><textarea rows="2"></textarea><button class="btn"></button></form><label id="may"><input type="checkbox"><span></span></label></div></aside>
 <dialog id="box" aria-labelledby="title"></dialog>
 <div id="toast" role="status"></div>
 <script src="words.js"></script>
 <script src="demo.js"></script>
 <script src="scenes.js"></script>
 <script src="room.js"></script>
+<script src="icons.js"></script>
 <script src="common.js"></script>
 <script src="app.js"></script>
 </body>

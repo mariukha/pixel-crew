@@ -19,7 +19,7 @@ import { READERS, Watcher } from './watch.js'
 import { hasWindow, showWindow } from './window.js'
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public')
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' }
 const same = (a, b) => { const [x, y] = [a, b].map(v => crypto.createHash('sha256').update(String(v ?? '')).digest()); return crypto.timingSafeEqual(x, y) }
 const WORKS = ['think', 'read', 'write', 'run', 'ask']
 const fail = (code, text) => Object.assign(new Error(text), { code })
@@ -30,7 +30,7 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
   let notchSeen = 0
   const server = http.createServer(async (req, res) => {
     const send = (code, body, type = 'application/json', more = {}) => {
-      res.writeHead(code, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', ...more })
+      res.writeHead(code, { 'content-type': type.startsWith('font') ? type : `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', ...more })
       res.end(type === 'application/json' ? JSON.stringify(body) : body)
     }
     try {

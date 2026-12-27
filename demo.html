@@ -6,122 +6,148 @@
 <title>Pixel Crew</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--h:275;--bg:hsl(var(--h) 20% 9%);--panel:hsl(var(--h) 20% 14%);--chosen:hsl(var(--h) 19% 19.5%);--soft:hsl(var(--h) 15% 22.5%);--soft2:hsl(var(--h) 15% 29%);--bar:hsl(var(--h) 13% 33%);--dim:hsl(var(--h) 10% 70%)}
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F}
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+301,U+400-45F,U+490-491}
+/* The whole page takes a tint from the place. Steps of 4 pixels make the corners, as in the room. */
+:root{--h:275;--bg:hsl(var(--h) 24% 8%);--panel:hsl(var(--h) 21% 13%);--raise:hsl(var(--h) 18% 19%);--soft:hsl(var(--h) 17% 25%);--soft2:hsl(var(--h) 17% 32%);--line:hsl(var(--h) 16% 29%);--bar:hsl(var(--h) 13% 36%);--dim:hsl(var(--h) 14% 73%);--ink:#241c26;--cream:#fff6df;--gold:#f7c93e;--red:#e5483a;--green:#6cc562;
+--cut:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);transition:background .5s;color:#f6efdf;font:15px/1.4 -apple-system,system-ui,sans-serif;height:100vh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,calc((100vh - 270px)*16/9)) minmax(300px,380px);gap:10px 22px;justify-content:center;padding:12px 18px;overflow:hidden}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:2px solid #f4c22c;outline-offset:2px}
-#top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;color:var(--dim)}
-#limits{display:flex;flex-wrap:wrap;gap:4px 18px;margin-right:auto}
-#limits span{display:flex;align-items:center;gap:6px}
-#limits i{display:block;width:44px;height:7px;background:var(--soft)}#limits i u{display:block;height:100%;background:#7dd36b}
-main{display:flex;flex-direction:column;min-width:0;min-height:0}
-#stage{position:relative;aspect-ratio:16/9;overflow:hidden;flex:none}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
-.tag,#tip{position:absolute;background:#fff8e6;color:#241c26;padding:.3em .55em;font-weight:600;text-align:center;width:max-content;line-height:1.25;pointer-events:none}
+body{background:var(--bg);transition:background .5s;color:#f8f1e2;font:15px/1.45 -apple-system,system-ui,sans-serif;height:100vh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,calc((100vh - 196px)*16/9)) minmax(330px,430px);gap:12px 16px;justify-content:center;padding:12px 16px 14px;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.ico{display:inline-block;width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;image-rendering:pixelated}
+.btn,.tool,.tabs button,.tag b,h2,.name,#limits,#dock b,.menu summary,dialog .kinds,.fold summary,#toast,.shelf button,.more_{font-family:Pixel,-apple-system,system-ui,sans-serif;font-weight:600;letter-spacing:.01em}
+
+/* Buttons one can press: light from above, and they go down */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:5px 17px 9px;font-size:22px;line-height:1.1;background:var(--gold);color:var(--ink);clip-path:var(--cut);box-shadow:inset 0 4px #ffe68f,inset 0 -5px #c18d1c}
+.btn:hover{background:#ffd95c}.btn:active{padding:8px 16px 6px;box-shadow:inset 0 4px #c18d1c}
+.btn.soft{background:var(--soft);color:#f8f1e2;box-shadow:inset 0 4px var(--soft2),inset 0 -5px var(--panel)}.btn.soft:hover{background:var(--soft2)}.btn.soft:active{box-shadow:inset 0 4px var(--panel)}
+.btn:disabled{filter:grayscale(1);opacity:.45;cursor:default}
+.btn.small{min-height:34px;font-size:19px;padding:3px 12px 7px}.btn.small:active{padding:6px 12px 4px}
+.btn small{font:400 13px system-ui;opacity:.8}
+.link{color:#ffb09c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.link:hover{color:#fff}
+
+#top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#limits{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 auto 0 12px;font-size:19px;color:var(--dim)}
+#limits>div{display:flex;align-items:center;gap:10px}#limits>div>b{color:#f8f1e2;font-weight:600}
+#limits span{display:grid;grid-template-columns:auto auto;gap:3px 7px;align-items:center;line-height:1}
+#limits em{font-style:normal;font-size:16px;line-height:.8;grid-column:1/-1}
+#limits i{display:flex;gap:2px}#limits i u{width:5px;height:9px;background:var(--soft)}#limits i u.on{background:var(--k)}
+#top nav{display:flex;gap:4px;align-items:center}
+.tool{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 11px;font-size:20px;color:var(--dim);clip-path:var(--cut)}.tool:hover{background:var(--raise);color:#fff}.tool[aria-pressed=true]{background:var(--soft);color:var(--gold)}
+#languages{width:auto;background:none;border:0;color:var(--dim);padding:8px 4px;font-family:Pixel,system-ui;font-weight:600;font-size:20px;cursor:pointer}#languages option{color:#000}
+#demo{font:600 20px Pixel,system-ui;color:var(--gold)}
+
+main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:12px}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;flex:none;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+canvas{display:block;image-rendering:pixelated}#c{width:100%;height:100%;touch-action:none}
+.tag,#tip{position:absolute;background:var(--cream);color:var(--ink);padding:.3em .55em;font-weight:600;text-align:center;width:max-content;line-height:1.25;pointer-events:none}
 .tag{transform:translate(-50%,-100%)}
-.tag:after{content:"";position:absolute;left:50%;top:100%;margin-left:-.35em;border:.35em solid transparent;border-top-color:#fff8e6}
+.tag:after{content:"";position:absolute;left:50%;top:100%;margin-left:-.35em;border:.35em solid transparent;border-top-color:var(--cream)}
 .tag b,.tag span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag b{font-size:.84em;color:#a3281c}
+.tag b{font-size:1.28em;line-height:1;color:#a3281c}
 .tag.loud span{white-space:normal;overflow-wrap:anywhere}
 .tag.ask{background:#c8281e;color:#fff}.tag.ask b{color:#ffe2b8}.tag.ask:after{border-top-color:#c8281e}
 #tip{z-index:1000;max-width:260px;font-size:13px;transform:translate(-50%,18px)}
-#empty{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#fff8e6;color:#241c26;padding:16px 22px;max-width:min(32em,90%);width:max-content;text-align:center;z-index:1001}
+#empty{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:var(--cream);color:var(--ink);padding:16px 22px;max-width:min(32em,90%);width:max-content;text-align:center;z-index:1001;clip-path:var(--cut)}
 
-#one{flex:1;min-height:0;overflow-y:auto;padding:12px 2px 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px 30px;align-content:start;scrollbar-color:var(--bar) transparent}
-#one h2{font-size:19px;line-height:1.25;overflow-wrap:anywhere}
-#one h2 button{font:inherit;background:none;border:0;padding:0;text-align:left}#one h2 button:hover{text-decoration:underline dotted;text-underline-offset:4px}
-#one input{width:100%;font-weight:600;background:#fff8e6;color:#241c26;border:0;padding:4px 8px}
-#one p{color:var(--dim);overflow-wrap:anywhere}
-#one .text{color:#f6efdf;margin-top:6px;white-space:pre-wrap}
-#one .state{color:#f6efdf;font-weight:600}#one .state.ask{color:#ff8a70}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 9px;align-items:center}
-.btn{background:#fff8e6;color:#241c26;border:0;padding:5px 12px;font-weight:600}
-.btn:hover{background:#fff}.btn:disabled{opacity:.5;cursor:default}
-.btn.soft{background:var(--soft);color:#f6efdf}.btn.soft:hover{background:var(--soft2)}
-.btn small{font-weight:400;font-size:.86em;margin-left:.4em}
-.link,#languages button,#look,#bell,#help{background:none;border:0;padding:1px 0;color:var(--dim);text-align:left}
-.link{color:#ff8a70;text-decoration:underline;text-underline-offset:3px}
-#languages{display:flex;gap:12px}
-#languages button:hover,#look:hover,#bell:hover,#help:hover{color:#f6efdf}
-#one .link{margin-left:8px}
-#top [aria-pressed=true]{color:#f6efdf;text-decoration:underline;text-underline-offset:4px}
+/* Everyone in the room, one click away */
+#dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow-y:auto;min-height:0;align-content:start;scrollbar-color:var(--bar) transparent}
+#dock button{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;align-items:center;height:60px;padding:6px 10px 8px 8px;background:var(--panel);clip-path:var(--cut);box-shadow:inset 0 -4px var(--bg)}
+#dock button:hover{background:var(--raise)}#dock canvas{width:44px;height:44px;grid-row:1/3;background:var(--raise);clip-path:var(--cut)}
+#dock b,#dock span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}#dock b{align-self:end;font-size:20px;line-height:1.05}#dock span{align-self:start;font-size:13px;color:var(--dim)}
+#dock .works span{color:#ffe29a}#dock .done span{color:#a9e3a0}
+#dock .ask{background:#7a221c;box-shadow:inset 0 -4px #54150f}#dock .ask span{color:#ffd3c4}
+#dock [aria-pressed=true],#dock [aria-pressed=true]:hover{background:var(--cream);color:var(--ink);box-shadow:inset 0 -4px #d9c596}#dock [aria-pressed=true] span{color:#6b5a4a}#dock [aria-pressed=true] canvas{background:#e8d8ae}
 
-aside{display:flex;flex-direction:column;min-height:0;min-width:0}
-#find{width:100%;background:var(--panel);border:0;padding:7px 10px;margin-bottom:8px}#find::placeholder{color:var(--dim)}
+aside{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));padding:14px}
+#find{width:100%;background:var(--bg);border:0;padding:9px 12px;margin-bottom:12px;clip-path:var(--cut)}#find::placeholder{color:var(--dim)}
 #list{overflow-y:auto;min-height:0;scrollbar-color:var(--bar) transparent}
-#list h2{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);font-weight:500;padding:3px 8px}#list div+div{margin-top:12px}
-#list h2 button{font-size:14px}
-.row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:0 9px;width:100%;border:0;background:none;text-align:left;padding:5px 8px}
-.row:hover{background:var(--panel)}.row[aria-pressed=true]{background:var(--chosen)}
-.row i{width:9px;height:9px;align-self:center}
+#list h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px;color:var(--dim);padding:0 4px 4px}#list div+div{margin-top:16px}
+#list h2 button{font:14px system-ui}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;padding:6px 10px 6px 6px;clip-path:var(--cut)}
+.row:hover{background:var(--raise)}.row[aria-pressed=true]{background:var(--soft)}
+.row canvas{width:36px;height:36px;grid-row:1/3;background:var(--raise);clip-path:var(--cut)}.row>i{grid-row:1/3;justify-self:center;color:var(--gold);width:20px;height:20px}
 .row b,.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row b{font-weight:600}.row span,.row em{color:var(--dim);font-style:normal;font-size:14px}.row span{grid-column:2/-1}
-.row.ask span{color:#ff8a70}
-.row:focus-visible{outline-offset:-2px}
+.row b{font-weight:600;line-height:1.3}.row span,.row em{color:var(--dim);font-style:normal;font-size:13.5px;line-height:1.3}.row span{grid-column:2/-1}
+.row.ask{background:#7a221c}.row.ask span{color:#ffd3c4}.row.ask canvas{background:#54150f}
 .none{color:var(--dim);padding:4px 8px}
+.once{background:var(--raise);padding:14px;clip-path:var(--cut)}.once b{font:600 21px Pixel,system-ui}.once p{color:var(--dim);font-size:14px;margin:4px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-#chat{display:flex;flex-direction:column;min-height:0;flex:1;gap:8px}
-#chathead h2{font-size:16px;line-height:1.3;margin:5px 0 2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-#chathead p{color:var(--dim)}#chathead .now{color:#f6efdf;font-weight:600}#chathead .now.ask{color:#ff8a70}
-#talk{overflow-y:auto;min-height:0;flex:1;scrollbar-color:var(--bar) transparent;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
-.word{background:var(--panel);border-left:4px solid var(--who,#fff8e6);padding:7px 11px 9px;width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
-.word b{display:block}.word small{color:var(--dim);font-size:13px;font-weight:400}.word small.end{display:block;margin-top:5px;white-space:normal}
-.word.you{background:#fff8e6;color:#241c26}.word.you small{color:#6b5d5a}
-#to{background:var(--panel);border:0;color:#f6efdf;padding:5px 8px}#to:has(option[value='']:checked){color:var(--dim)}
-#foot{color:var(--dim)}#foot:empty{display:none}#foot .link{margin-left:0}
-#may{display:flex;gap:7px;align-items:center;color:var(--dim);font-size:14px}#may input{accent-color:#f4c22c}
-.word.long{max-height:15em;overflow:hidden;position:relative;cursor:pointer}.word.long:after{content:"…";position:absolute;right:0;bottom:0;left:0;padding:26px 11px 2px;background:linear-gradient(transparent,var(--panel) 60%)}.word.you.long:after{background:linear-gradient(transparent,#fff8e6 60%)}
-#talk details{color:var(--dim);font-size:14px;width:100%;overflow-wrap:anywhere}#talk summary{cursor:pointer}
-#write{display:flex;gap:8px;align-items:flex-end}#write textarea{flex:1;height:58px;margin:0;resize:none;background:var(--panel);border:0;color:#f6efdf;font-size:15px}#write textarea::placeholder{color:var(--dim)}
-dialog .roles{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px 10px;align-items:center;margin-bottom:10px}
-dialog .roles small,dialog .how small{color:#6b5d5a}
-dialog .how{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-bottom:10px}
-select:disabled{opacity:.45}
-select{width:100%;min-width:0;font:inherit;color:inherit;background:#fff;border:1px solid #cdbf9f;padding:5px 7px}
-.small{font-size:13.5px}
+#chat{display:flex;flex-direction:column;min-height:0;flex:1;gap:10px}
+#chathead{display:grid;grid-template-columns:auto 52px minmax(0,1fr);gap:0 10px;align-items:center}
+#chathead>*{grid-column:2/-1}#chathead .tool{grid-column:1;grid-row:1/3;padding:0 10px}#chathead canvas{grid-column:2;grid-row:1/3;width:52px;height:52px;background:var(--soft);clip-path:var(--cut)}
+#chathead h2,#chathead .now{grid-column:3}#chathead h2{font-size:26px;line-height:1;align-self:end;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#chathead h2 button:hover{text-decoration:underline dotted 2px;text-underline-offset:4px}#chathead input{width:100%;font-weight:600;background:var(--cream);color:var(--ink);border:0;padding:4px 8px}
+#chathead .now{align-self:start;color:#ffe29a;font-size:14px}#chathead .now.done{color:#a9e3a0}#chathead .now.ask{color:#ff9d88;font-weight:600}
+#chathead p{color:var(--dim);font-size:13.5px;overflow-wrap:anywhere}#chathead .now~p{margin-top:7px}#chathead .bad{color:#ff9d88}#chathead .acts{margin-top:9px}
+#chathead.crew{grid-template-columns:auto minmax(0,1fr)}#chathead.crew>*{grid-column:1/-1}#chathead.crew .tool{grid-column:1;grid-row:1}#chathead.crew{align-items:center}#chathead.crew h2{align-self:center;grid-column:2;font-size:22px;-webkit-line-clamp:3}#chathead.crew .now{margin-top:6px}
+#chatacts{display:flex;flex-wrap:wrap;gap:6px}#chatacts:empty{display:none}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer}.menu summary::-webkit-details-marker{display:none}
+#chat{position:relative}.menu[open] .card{position:absolute;z-index:5;left:0;top:calc(100% + 6px);width:270px;background:var(--cream);color:var(--ink);padding:10px;clip-path:var(--cut)}
+.card p{color:#6b5a4a;font-size:13.5px;padding:2px 6px 8px}.card button{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;padding:5px 8px 5px 6px;font-weight:600;clip-path:var(--cut)}.card button:hover{background:#f0dfb2}.card canvas,.card .ico{width:36px;height:36px}.card .ico{width:20px;height:20px;justify-self:center;color:#a3281c}.card small{font-weight:400;color:#6b5a4a}
+#talk{overflow-y:auto;min-height:0;flex:1;scrollbar-color:var(--bar) transparent;display:flex;flex-direction:column;gap:9px;align-items:flex-start;margin:0 -6px 0 0;padding-right:6px}
+#talk>*{flex:none}
+.word{background:var(--raise);padding:9px 13px 11px;max-width:96%;overflow-wrap:anywhere;clip-path:var(--cut);line-height:1.5}
+.word p+p,.word ul,.word pre,.word p+ul{margin-top:7px}.word ul{padding-left:18px}.word h4{font:600 21px Pixel,system-ui;margin-top:9px}.word h4:first-child{margin-top:0}
+.word code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:#00000040;padding:1px 5px}.word pre{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#00000059;padding:8px 11px;white-space:pre-wrap}
+.word>b:first-child{display:block;color:var(--who,#fff);filter:brightness(1.7) saturate(.8);font-family:Pixel,system-ui;font-size:20px;line-height:1.2}.word small{color:var(--dim);font:13px system-ui}.word small.end{display:block;margin-top:6px}
+.word.you{background:var(--cream);color:var(--ink);align-self:flex-end}.word.you>b:first-child{color:#a3281c;filter:none}.word.you small{color:#6b5a4a}.word.you code{background:#0000001a}.word.you pre{background:#00000014}
+.long .in{max-height:7.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}.more_{font-size:19px;color:inherit;text-decoration:underline 2px;text-underline-offset:3px;margin-top:3px}
+#talk details{color:var(--dim);font-size:13.5px;max-width:100%;overflow-wrap:anywhere;padding-left:6px}#talk summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}#talk summary::-webkit-details-marker{display:none}#talk summary .ico{width:12px;height:12px;color:var(--green)}#talk summary:hover{color:#fff}#talk details div{padding:3px 0 3px 20px}
+#to{background:var(--raise);border:0;color:#f8f1e2;padding:8px 10px;width:100%;clip-path:var(--cut)}
+#foot{color:var(--dim);font-size:13.5px}#foot:empty{display:none}
+#write{display:flex;gap:8px;align-items:stretch}#write textarea{flex:1;height:64px;margin:0;resize:none;background:var(--bg);border:0;color:#f8f1e2;font-size:15px;padding:10px 12px;clip-path:var(--cut)}#write textarea::placeholder{color:var(--dim)}#write .btn{flex:none;max-width:118px;text-align:center}
+#may{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:13.5px;margin-top:-3px}[type=checkbox],[type=radio]{accent-color:#c18d1c;width:16px;height:16px;flex:none}
 
-dialog{margin:auto;border:0;background:#fff8e6;color:#241c26;padding:22px 24px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
-dialog::backdrop{background:#0d0a10cc}
-dialog h2{font-size:20px;line-height:1.3;margin-bottom:12px}
-dialog .kinds{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:10px}
-dialog label{display:block;padding:2px 0}
-dialog .kinds label,.check{cursor:pointer}
-dialog .check{margin-bottom:10px}dialog [type=checkbox]{accent-color:#a3281c;margin-right:7px}
-dialog [type=radio]{accent-color:#a3281c;margin-right:7px}
-dialog label small{color:#6b5d5a}
-textarea,dialog [type=text]{display:block;width:100%;margin:3px 0 9px;padding:8px 10px;font:14px/1.45 -apple-system,system-ui,sans-serif;color:inherit;background:#fff;border:1px solid #cdbf9f}
-textarea{height:min(230px,32vh);resize:vertical}textarea.short{height:110px}
-.folders{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
-.folders button{background:#efe3c4;border:0;padding:3px 9px;font-size:14px}.folders button:hover{background:#e4d4ab}.folders [aria-pressed=true],.folders [aria-pressed=true]:hover{background:#241c26;color:#fff8e6}
-code{display:block;background:#241c26;color:#f6efdf;padding:12px 14px;margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
-dialog p{color:#6b5d5a;margin-bottom:14px}dialog .bad{color:#a3281c;font-weight:600}
-dialog .btn{background:#241c26;color:#fff8e6;margin-right:12px;padding:7px 15px}dialog .btn:hover{background:#43344a}
-dialog .link{color:#6b5d5a}
+/* Windows look like a sheet from the board */
+dialog{margin:auto;border:0;background:var(--cream);color:var(--ink);padding:22px 26px 24px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+dialog::backdrop{background:#0d0a10bf}
+dialog .top{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-bottom:14px}dialog h2{font-size:33px;line-height:1;overflow-wrap:anywhere}dialog .top .tool{color:#6b5a4a;margin:-5px -8px 0 0}dialog .top .tool:hover{background:#f0dfb2;color:var(--ink)}
+dialog p{color:#6b5a4a;margin-bottom:12px}dialog .small{font-size:13.5px}dialog .bad{color:#a3281c;font-weight:600}
+dialog label{display:block;font-weight:600}dialog label small{font-weight:400;color:#6b5a4a}
+dialog .check{display:flex;gap:9px;align-items:center;font-weight:400;margin-bottom:10px;cursor:pointer}
+textarea,dialog [type=text]{display:block;width:100%;margin:5px 0 13px;padding:9px 12px;font:15px/1.45 -apple-system,system-ui,sans-serif;color:inherit;background:#fff;border:0;box-shadow:inset 0 0 0 2px #dcc894}dialog :is(textarea,[type=text],select):focus{outline:3px solid #c18d1c;outline-offset:-3px}
+textarea{height:min(230px,32vh);resize:vertical}textarea.short{height:104px}
+select{width:100%;min-width:0;background:#fff;border:0;box-shadow:inset 0 0 0 2px #dcc894;padding:8px 9px}select:disabled{opacity:.45}#top select,#to{box-shadow:none}
+dialog .kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+dialog .kinds label{display:flex;align-items:center;gap:9px;padding:7px 13px 9px;background:#f0dfb2;font-size:20px;font-weight:600;cursor:pointer;clip-path:var(--cut);position:relative}dialog .kinds label:hover{background:#e9d398}
+dialog .kinds input{position:absolute;opacity:0}dialog .kinds label:has(:checked){background:var(--ink);color:var(--cream)}dialog .kinds label:has(:focus-visible){outline:3px solid #c18d1c;outline-offset:-3px}dialog .kinds canvas{width:32px;height:32px;margin:-2px 0}dialog .kinds small{font:13px system-ui;color:inherit;opacity:.75}
+dialog .roles{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px 10px;align-items:center;margin-bottom:12px}dialog .roles:not(.all){grid-template-columns:auto minmax(0,1fr)}dialog .roles:not(.all)>.how_{display:none}
+dialog .roles small,dialog .how small{color:#6b5a4a}dialog .roles b{font:600 21px Pixel,system-ui}
+dialog .how{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-bottom:12px}
+.fold{margin:2px 0 14px}.fold summary{cursor:pointer;font-size:21px;color:#a3281c;width:max-content}.fold[open] summary{margin-bottom:12px}
+.pathline{display:flex;gap:8px;align-items:center;margin:5px 0 9px}.pathline [type=text]{margin:0;flex:1;min-width:0;height:40px}.pathline .btn{flex:none}
+.folders{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.folders button{background:#f0dfb2;padding:4px 11px;font-size:14px;clip-path:var(--cut)}.folders button:hover{background:#e4cd8f}.folders [aria-pressed=true],.folders [aria-pressed=true]:hover{background:var(--ink);color:var(--cream)}
+dialog .btn.soft{background:#ead7a4;color:var(--ink);box-shadow:inset 0 4px #f6e8c2,inset 0 -5px #cdb577}dialog .btn.soft:hover{background:#f0dfb2}
+dialog .link{color:#a3281c;margin-left:14px}dialog p .link{margin-left:0}dialog .link:hover{color:var(--ink)}
+code.line{display:block;background:var(--ink);color:#f8f1e2;padding:12px 14px;margin:0 0 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
 dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-bottom:16px}dialog dt{font-weight:600}dialog dd{margin:0;color:#57494a}
-dialog.look{margin:12px 18px auto auto;width:min(430px,calc(100vw - 24px));height:calc(100vh - 24px);padding:18px 20px;flex-direction:column}dialog.look[open]{display:flex}dialog.look::backdrop{background:none}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;border:0;background:#efe3c4;padding:6px 4px;font-weight:600}.tabs [aria-selected=true]{background:#241c26;color:#fff8e6}
-.shelf{flex:1;min-height:0;overflow-y:auto;scrollbar-color:#cdbf9f transparent;padding:3px;margin:0 -3px 12px;display:grid;gap:9px;align-content:start}.shelf.places{grid-template-columns:1fr 1fr}.shelf.small_{grid-template-columns:repeat(4,1fr)}
-.shelf button{border:0;background:none;padding:0 0 3px;font-size:13.5px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.shelf canvas{width:100%;height:auto;margin-bottom:3px;background:#e9dcbc}.shelf button:hover canvas{outline:2px solid #cdbf9f}.shelf [aria-pressed=true]{font-weight:700}.shelf [aria-pressed=true] canvas{outline:3px solid #a3281c}
-.shelf .any{display:grid;place-content:center;background:#e9dcbc;padding:6px;min-height:80px}.shelf .any:hover{background:#e4d4ab}.shelf .any[aria-pressed=true]{outline:3px solid #a3281c}
-.diff{max-height:62vh;overflow:auto;background:#241c26;color:#d8cfdc;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:14px;padding:8px 0}.diff div{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 12px;min-height:1.5em}.diff .plus{background:#24452e;color:#c8f0cf}.diff .minus{background:#55262a;color:#ffd0cc}.diff .file{color:#fff8e6;font-weight:700;padding:8px 12px 4px}.diff .at{color:#9d90a6}
+dialog.look{margin:12px 16px auto auto;width:min(460px,calc(100vw - 24px));height:calc(100vh - 24px);padding:18px 20px;flex-direction:column}dialog.look[open]{display:flex}dialog.look::backdrop{background:none}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;background:#f0dfb2;padding:7px 4px 9px;font-size:21px;text-align:center;clip-path:var(--cut)}.tabs button:hover{background:#e4cd8f}.tabs [aria-selected=true],.tabs [aria-selected=true]:hover{background:var(--ink);color:var(--cream)}
+.shelf{flex:1;min-height:0;overflow-y:auto;scrollbar-color:#cdb577 transparent;padding:3px;margin:0 -3px 12px;display:grid;gap:10px;align-content:start}.shelf.places{grid-template-columns:1fr 1fr}.shelf.small_{grid-template-columns:repeat(4,1fr)}
+.shelf button{padding:0 0 3px;font-size:19px;line-height:1;text-align:center;overflow-wrap:anywhere}.shelf canvas{width:100%;height:auto;margin-bottom:5px;background:#ecdcb0}.shelf button:hover canvas{outline:3px solid #cdb577}.shelf [aria-pressed=true]{color:#a3281c}.shelf [aria-pressed=true] canvas,.shelf [aria-pressed=true]:hover canvas{outline:3px solid #a3281c}
+.shelf .any{display:grid;place-content:center;background:#ecdcb0;padding:6px;min-height:80px}.shelf .any:hover{background:#e4cd8f}.shelf .any[aria-pressed=true]{outline:3px solid #a3281c}
+.diff{max-height:62vh;overflow:auto;background:var(--ink);color:#d8cfdc;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:14px;padding:8px 0}.diff div{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 12px;min-height:1.5em}.diff .plus{background:#24452e;color:#c8f0cf}.diff .minus{background:#55262a;color:#ffd0cc}.diff .file{color:var(--cream);font-weight:700;padding:8px 12px 4px}.diff .at{color:#9d90a6}
 dialog.wide{width:min(900px,calc(100vw - 24px))}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff8e6;color:#241c26;padding:9px 16px;font-weight:600;max-width:90vw;z-index:9;display:flex;gap:16px}#toast:empty{display:none}
-#toast .link{color:#a3281c;font-weight:600;white-space:nowrap}
-@media(max-width:940px),(max-height:560px){body{display:block;height:auto;overflow:visible;padding:12px}#top{margin-bottom:10px}#one{overflow:visible;padding-bottom:18px}#list,#talk{overflow:visible}}
-@media(max-width:620px){#one{grid-template-columns:1fr}}
-.once{padding:12px;margin-bottom:12px;background:#3a2f3f}.once p{font-size:14px;margin:4px 0 9px}.once .acts{display:flex;gap:8px}
-.pathline{display:flex;gap:8px;align-items:center}.pathline input{flex:1;min-width:0}.pathline .btn{flex:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:10px 18px 12px;font-size:21px;line-height:1.2;width:max-content;max-width:90vw;z-index:9;display:flex;gap:16px;clip-path:var(--cut)}#toast:empty{display:none}
+#toast .link{color:#a3281c;white-space:nowrap}
+#bell span,#help span{display:none}
+@media(max-width:1240px){#look span{display:none}}
+@media(max-width:940px),(max-height:560px){body{display:block;height:auto;overflow:visible;padding:12px}#top{margin-bottom:12px}main{margin-bottom:12px}#dock{display:flex;overflow-x:auto}#dock button{flex:none;width:210px}aside{min-height:340px}#talk{max-height:60vh}}
+@media(max-width:620px){#limits{margin-left:0}dialog{padding:18px 16px}}
 </style>
 </head>
 <body>
-<header id="top"><button id="new" class="btn" type="button"></button><button id="newteam" class="btn soft" type="button"></button><div id="limits"></div><span id="demo" hidden></span><button id="look" type="button"></button><button id="bell" type="button"></button><button id="help" type="button"></button><div id="languages"></div></header>
+<header id="top"><button id="new" class="btn" type="button"></button><button id="newteam" class="btn soft" type="button"></button><div id="limits"></div><span id="demo" hidden></span><nav><button id="look" class="tool" type="button"></button><button id="bell" class="tool" type="button"></button><button id="help" class="tool" type="button"></button><select id="languages"></select></nav></header>
 <main>
   <div id="stage"><canvas id="c" width="480" height="270" role="img"></canvas><div id="tip" hidden></div></div>
-  <section id="one"></section>
+  <div id="dock"></div>
 </main>
-<aside><input id="find" type="search" hidden><div id="list"></div><div id="chat" hidden><div id="chathead"></div><div id="talk" tabindex="0"></div><select id="to"></select><p id="foot"></p><form id="write"><textarea rows="2"></textarea><button class="btn"></button></form><label id="may"><input type="checkbox"><span></span></label></div></aside>
+<aside><input id="find" type="search" hidden><div id="list"></div><div id="chat" hidden><div id="chathead"></div><div id="chatacts"></div><div id="talk" tabindex="0"></div><select id="to"></select><p id="foot"></p><form id="write"><textarea rows="2"></textarea><button class="btn"></button></form><label id="may"><input type="checkbox"><span></span></label></div></aside>
 <dialog id="box" aria-labelledby="title"></dialog>
 <div id="toast" role="status"></div>
 <script>
@@ -146,6 +172,7 @@ const WORDS = {
     teach_ask: "Teach your agents to work together?", teach_more: "They will see who does what, read each other's work and call each other. A small file, no limits used.", quit_busy: "Agents still work here. Quitting stops them.",
     
     choose: "Choose…", choose_words: "Where should the agent work?", login_more: "You can change it later in Help.",
+    hours: " hours", week: "week", limit_: "limit", renews: "renews ", win: "Window", pass_short: "Hand over", diff_short: "Changes", leave_short: "Home", whole_text: "Show all", less_text: "Show less", options: "More options", pick_models: "Choose models and thinking",
   },
   uk: {
     create: 'Новий агент', tool: 'Інструмент', folder: 'Папка', task: 'Що зробити?', called: 'Ім’я, якщо хочеш', start: 'Запустити', leave: 'Відпустити додому', helpers: 'Помічників: ', more: ' ще не в кімнаті',
@@ -165,6 +192,7 @@ const WORDS = {
     teach_ask: "Навчити агентів працювати разом?", teach_more: "Вони бачитимуть, хто що робить, читатимуть роботу одне одного й кликатимуть нових. Це маленький файл, ліміти не йдуть.", quit_busy: "Тут ще працюють агенти. Вихід їх зупинить.",
     
     choose: "Вибрати…", choose_words: "У якій папці працювати агентові?", login_more: "Потім це можна змінити в Довідці.",
+    hours: " год", week: "тиждень", limit_: "ліміт", renews: "оновиться ", win: "Вікно", pass_short: "Передати", diff_short: "Зміни", leave_short: "Додому", whole_text: "Показати все", less_text: "Згорнути", options: "Більше налаштувань", pick_models: "Вибрати моделі та роздуми",
   },
   pl: {
     create: 'Nowy agent', tool: 'Narzędzie', folder: 'Folder', task: 'Co ma zrobić?', called: 'Imię, jeśli chcesz', start: 'Uruchom', leave: 'Wyślij do domu', helpers: 'Pomocnicy: ', more: ' więcej nie ma w pokoju',
@@ -184,6 +212,7 @@ const WORDS = {
     teach_ask: "Nauczyć agentów pracować razem?", teach_more: "Zobaczą, kto co robi, przeczytają pracę innych i wezwą nowych. To mały plik, limity nie są zużywane.", quit_busy: "Agenci jeszcze tu pracują. Wyjście ich zatrzyma.",
     
     choose: "Wybierz…", choose_words: "W którym folderze ma pracować agent?", login_more: "Później zmienisz to w Pomocy.",
+    hours: " godz.", week: "tydzień", limit_: "limit", renews: "odnowi się ", win: "Okno", pass_short: "Przekaż", diff_short: "Zmiany", leave_short: "Do domu", whole_text: "Pokaż całość", less_text: "Zwiń", options: "Więcej ustawień", pick_models: "Wybierz modele i namysł",
   },
 }
 /** Finds who should do what in words like "Claude, write the code, and Gemini, check it". */
@@ -249,7 +278,7 @@ const demo = (() => {
     [S('claude:2', 'Boss', 'bakery-shop', 'Find why the page is slow', 'Three helpers are looking at the pictures, the database and the styles.', { helpers: 3 }), LOOP.boss],
     [S('gemini:1', null, 'photo-diary', 'Write the help page', 'The first half is written.', { state: 'limit', detail: 'Out of limit', resets: back, files: ['docs/help.md'] })],
     [S('antigravity:1', null, 'weather-map', 'Read the translations and find mistakes', 'Polish is done, three corrections.'), LOOP.read],
-    [S('claude:3', null, 'weather-map', 'Make the map faster on phones', 'Done. It draws only the stations you can see.', { updated: START - 4 * MIN })],
+    [S('claude:3', null, 'weather-map', 'Make the map faster on phones', 'Done. It draws **only the stations you can see**.\n\n- the map opens in 0.4 seconds instead of 3\n- `map.js` is half as long\n\n```\nnpm test\n12 passed\n```', { updated: START - 4 * MIN })],
     [S('own:1', 'Night bot', 'home-server', 'Night bot', 'Copying photos, 214 of 900', { resume: '' }), LOOP.bot],
   ]
   const old = ['Check the payment page', 'Rename the old buttons', 'Describe the photos', 'Sort the invoices', 'Add a dark theme'].map((title, i) => S(`${['codex', 'claude', 'antigravity'][i % 3]}:old${i}`, null, 'weather-map', title, 'Done.', { updated: START - (i + 5) * 9 * MIN, home: true }))
@@ -286,7 +315,7 @@ const demo = (() => {
       const all = teams.map(follow)
       const row = (label, left, resets = null) => [{ label, left, resets }]
       return {
-        agents: [['claude', 'Claude Code', null], ['codex', 'Codex', row('5 hours', 38)], ['gemini', 'Gemini CLI', row('limit', 0, back)], ['antigravity', 'Antigravity', row('5 hours', 84)], ['own', 'Own', null]].map(([key, name, spring]) => ({ key, name, spring, starts: key !== 'own', teams: key !== 'own', models: MODELS[key] ?? [], efforts: key === 'gemini' || key === 'own' ? [] : ['low', 'medium', 'high'] })),
+        agents: [['claude', 'Claude Code', null], ['codex', 'Codex', [...row('5 hours', 38, back), ...row('week', 71, START + 90 * 60 * MIN)]], ['gemini', 'Gemini CLI', row('limit', 0, back)], ['antigravity', 'Antigravity', [...row('5 hours', 84, back), ...row('week', 52, START + 70 * 60 * MIN)]], ['own', 'Own', null]].map(([key, name, spring]) => ({ key, name, spring, starts: key !== 'own', teams: key !== 'own', models: MODELS[key] ?? [], efforts: key === 'gemini' || key === 'own' ? [] : ['low', 'medium', 'high'] })),
         teams: all.map(t => t.view), invites: asked && now() > 40 ? [{ id: 'i1', session: 'claude:2', to: 'codex', text: 'Look at the slow pictures on the start page' }] : [],
         sessions: [...all.flatMap(t => t.people), ...crew.filter(([s]) => !(s.born > now() - 1.5)).map(([s, steps], n) => {
           if (!steps || s.home) return s
@@ -1025,6 +1054,32 @@ function onRoom({ pick, pass, tip, carry }) {
 }
 </script>
 <script>
+// Small pictures for the buttons. They take the colour of the text around them.
+const ICONS = {
+  plus: ['....##....', '....##....', '....##....', '....##....', '##########', '##########', '....##....', '....##....', '....##....', '....##....'],
+  team: ['..##..##..', '.########.', '.####.####', '..##..##..', '..........', '.####.####', '##########', '##########', '##########', '##########'],
+  look: ['...####...', '#..####..#', '##########', '##########', '#.######.#', '..######..', '..######..', '..######..', '..######..', '..######..'],
+  bell: ['....##....', '...####...', '..######..', '..######..', '..######..', '..######..', '.########.', '##########', '..........', '....##....'],
+  help: ['..######..', '.##....##.', '.##....##.', '.......##.', '.....###..', '....##....', '....##....', '..........', '....##....', '....##....'],
+  window: ['##########', '#.#.#....#', '##########', '#........#', '#..#.....#', '#...#....#', '#..#.###.#', '#........#', '#........#', '##########'],
+  pass: ['..........', '......#...', '......##..', '#########.', '##########', '#########.', '......##..', '......#...', '..........', '..........'],
+  diff: ['...##.....', '...##.....', '.######...', '.######...', '...##.....', '...##.....', '..........', '....######', '....######', '..........'],
+  home: ['....##....', '...####...', '..######..', '.########.', '##########', '.########.', '.###..###.', '.###..###.', '.###..###.', '..........'],
+  back: ['..........', '...#......', '..##......', '.#########', '##########', '.#########', '..##......', '...#......', '..........', '..........'],
+  send: ['#.........', '###.......', '#####.....', '.######...', '...######.', '...######.', '.######...', '#####.....', '###.......', '#.........'],
+  close: ['##......##', '###....###', '.###..###.', '..######..', '...####...', '...####...', '..######..', '.###..###.', '###....###', '##......##'],
+  folder: ['####......', '#...#.....', '##########', '#........#', '#........#', '#........#', '#........#', '#........#', '##########', '..........'],
+  more: ['..........', '..........', '..........', '..........', '##..##..##', '##..##..##', '..........', '..........', '..........', '..........'],
+  did: ['.........#', '........##', '.......##.', '......##..', '#....##...', '##..##....', '.####.....', '..##......', '..........', '..........'],
+}
+const drawn_ = {}
+function icon(name) {
+  drawn_[name] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 10; const x = c.getContext('2d'); ICONS[name].forEach((r, j) => [...r].forEach((p, i) => p === '#' && x.fillRect(i, j, 1, 1))); return `url(${c.toDataURL()})` })()
+  const e = document.createElement('i'); e.className = 'ico'; e.ariaHidden = true; e.style.maskImage = e.style.webkitMaskImage = drawn_[name]
+  return e
+}
+</script>
+<script>
 // What the page and the notch have in common.
 const $ = id => document.getElementById(id)
 const el = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children.filter(Boolean)); return e }
@@ -1080,6 +1135,9 @@ async function send(what, body) {
   return d
 }
 
+/** The face of an agent, as he looks in the room. */
+const portraitOf = (s, size = 44) => { const c = el('canvas', { width: 44, height: 44 }); portrait(c, () => { g.setTransform(2, 0, 0, 2, 0, 0); const id = wearOf(s), w = WEARS[id]; person(11, 42, { ...face(s.agent, s.id), wear: id, ...w?.skin && { skin: w.skin } }, 'stand', 1) }); return c }
+
 // ---- the look
 const named = x => x.name[{ en: 0, uk: 1, pl: 2 }[language]] ?? x.name[0]
 const today = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 60_000) / 86_400_000) }
@@ -1131,7 +1189,7 @@ function show() {
   chosenId = picked ?? (order[0]?.state === 'ask' || !order.some(s => s.id === chosenId && present(s)) ? order[0]?.id ?? null : chosenId)
   arrange(here, order, new Set(data.agents.filter(a => out(a.key)).map(a => a.key)))
   for (const p of people.values()) if (p.session) { p.title = called(p.session); p.words = speech(p.session, true) }
-  hand(); header(); list(order); chat(); one(); call()
+  hand(); header(); dock(here); list(order); chat(); call()
 }
 function empty(text) { let e = $('empty'); if (!text) return e?.remove(); if (!e) stage.append(e = el('p', { id: 'empty' })); e.textContent = text }
 function toast(text, undo) {
@@ -1152,16 +1210,29 @@ function renew(id, state, make) {
 }
 const button = (key, cls, text, onclick) => { const b = el('button', { type: 'button', className: cls, textContent: text, onclick }); b.dataset.key = key; return b }
 
+const withIcon = (b, name, text) => { if (b.dataset.said === language + text) return b; b.dataset.said = language + text; b.replaceChildren(icon(name), el('span', { textContent: text })); b.ariaLabel = text; return b }
+
 // ---- the top line
 function header() {
-  $('new').textContent = W.create; $('newteam').textContent = W.team; $('newteam').hidden = !data.agents.some(a => a.teams); $('new').hidden = !data.agents.some(a => a.starts)
+  withIcon($('new'), 'plus', W.create); withIcon($('newteam'), 'team', W.team); $('newteam').hidden = !data.agents.some(a => a.teams); $('new').hidden = !data.agents.some(a => a.starts)
   $('demo').hidden = !made_up; $('demo').textContent = W.demo
-  $('help').textContent = W.help
-  $('look').textContent = W.look; $('bell').textContent = W.bell; $('bell').title = W.bell_tip; $('bell').setAttribute('aria-pressed', ring)
-  const rows = data.agents.filter(a => a.spring?.length).map(a => [a.name, a.spring.reduce((x, y) => y.left < x.left ? y : x)])
-  renew('limits', rows, () => rows.map(([name, r]) => {
-    const u = el('u', {}); u.style.width = `${r.left}%`; if (r.left <= 40) u.style.background = r.left <= 15 ? '#ff5a45' : '#f4c22c'
-    return el('span', { title: `${name}: ${r.left}%${W.least}${r.resets ? `, ${W.out}${clock(r.resets)}` : ''}` }, name, el('i', {}, u), r.left === 0 && r.resets ? W.out + clock(r.resets) : `${r.left}%`)
+  withIcon($('look'), 'look', W.look).title = W.look; withIcon($('bell'), 'bell', W.bell).title = W.bell_tip; withIcon($('help'), 'help', W.help).title = W.help; $('bell').setAttribute('aria-pressed', ring)
+  const rows = data.agents.filter(a => a.spring?.length).map(a => [a.name, a.spring.map(r => [r.label, r.left, r.resets])])
+  // Each tool has a limit for some hours and one for the week. Both are shown, because either can stop you
+  renew('limits', rows, () => rows.map(([name, all]) => el('div', {}, el('b', { textContent: name.replace(/ CLI$/, '') }), ...all.map(([label, left, resets]) => {
+    const i = el('i', { ariaHidden: true }, ...Array.from({ length: 10 }, (_, n) => el('u', { className: n < Math.ceil(left / 10) ? 'on' : '' }))); i.style.setProperty('--k', left <= 15 ? 'var(--red)' : left <= 40 ? 'var(--gold)' : 'var(--green)')
+    const span = /^(\d+) hours?$/.exec(label)?.[1]
+    return el('span', { title: `${left}%${W.least}${resets ? `, ${W.renews}${clockDay(resets)}` : ''}` }, el('em', { textContent: span ? span + W.hours : label === 'week' ? W.week : W.limit_ }), i, left === 0 && resets ? W.out + clock(resets) : `${left}%`)
+  }))))
+}
+const clockDay = t => t - Date.now() < 20 * 3_600_000 ? clock(t) : new Date(t).toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** Everyone in the room under it, so the one you need is a click away. */
+function dock(here) {
+  const all = here.slice(0, MOST)
+  renew('dock', [chatId, teamId, all.map(s => [s.id, called(s), speech(s), group(s), wearOf(s)])], () => all.map(s => {
+    const b = button(`dock:${s.id}`, ['ask', 'works', '', 'done'][group(s)] ?? '', '', () => openChat(s.id)); b.append(portraitOf(s), el('b', { textContent: called(s) }), el('span', { textContent: speech(s, true) }))
+    b.title = `${called(s)}: ${speech(s)}`; b.setAttribute('aria-pressed', s.id === chatId || Boolean(teamId && s.team?.id === teamId)); return b
   }))
 }
 
@@ -1170,10 +1241,10 @@ function list(order) {
   $('find').hidden = order.length < 9 && !search; $('find').placeholder = W.find; $('find').ariaLabel = W.find
   const found = order.filter(s => !search || [called(s), s.title, s.project, tool(s.agent)?.name].join(' ').toLowerCase().includes(search))
   const crews = data.teams.filter(t => !search || t.task.toLowerCase().includes(search)).map(t => [t.id, t.task.replace(/\s+/g, ' ').slice(0, 120), standing(t), t.status === 'waiting' ? ' ask' : '', t.cwd.split(/[\\/]/).pop()])
-  const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
   // Asked once, when the program lives in the notch
   const once_ = !data.app || made_up ? null : data.app.login === null ? 'login' : !data.taught && keep.get('teach') !== 'no' ? 'teach' : null
-  const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state])
+  const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
+  const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state, wearOf(s)])
   const over = order.filter(present).length - MOST
   renew('list', [once_, door, crews, rows, chosenId, homes, over, search], () => {
     const parts = [0, 1, 2, 3, 4].flatMap(g => {
@@ -1181,14 +1252,14 @@ function list(order) {
       if (!mine.length) return []
       const more = g === 3 && mine.length > 1 ? button('all-home', 'link', W.all_home, () => home(mine.map(r => r[0]))) : g === 4 && !search ? button('homes', 'link', homes ? W.hide : W.show, () => { homes = !homes; show() }) : null
       return [el('div', {}, el('h2', {}, `${W.groups[g] ?? W.at_home} (${mine.length})`, more), ...open ? mine.map(([id, , name, text, time, agent]) => {
-        const dot = el('i', { title: tool(agent)?.name ?? '' }); dot.style.background = kind(agent).shirt
+        const dot = portraitOf(data.sessions.find(s => s.id === id)); dot.title = tool(agent)?.name ?? ''
         const b = button(id, `row${g ? '' : ' ask'}`, '', () => openChat(id)); b.append(dot, el('b', { textContent: name }), el('em', { textContent: time }), el('span', { textContent: text }))
         b.setAttribute('aria-pressed', id === chosenId)
         return b
       }) : [])]
     })
     if (crews.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.teams} (${crews.length})` }), ...crews.map(([id, name, text, ask, where]) => {
-      const dot = el('i', {}); dot.style.background = '#f4c22c'
+      const dot = icon('team')
       const b = button(`team:${id}`, `row${ask}`, '', () => openTeam(id)); b.append(dot, el('b', { textContent: name }), el('em', { textContent: where }), el('span', { textContent: text }))
       return b
     })))
@@ -1196,7 +1267,7 @@ function list(order) {
       if (once_ === 'login') await send('login', { yes }); else if (yes) { await send('teach', { yes }); toast(W.taught) } else keep.set('teach', 'no')
     }))))))
     if (door.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.invites} (${door.length})` }), ...door.map(([id, name, text]) => {
-      const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(el('i', {}), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
+      const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(icon('home'), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
       return b
     })))
     if (search && !rows.length && !crews.length) parts.push(el('p', { className: 'none', textContent: W.nothing }))
@@ -1251,27 +1322,67 @@ function post() {
     if (s) writeTo(s, text).then(ok => ok || back()); else back()
   }
 }
+const backTo = does => { const b = button('back', 'tool', '', does); b.append(icon('back')); b.title = b.ariaLabel = W.all; return b }
+/** Who may take the work over. */
+function passMenu(s, starts) {
+  const d = el('details', { className: 'menu' }), top = el('summary', { className: 'btn soft small' }, icon('pass'), el('span', { textContent: W.pass_short }))
+  const line = (picture, name, note, does) => el('button', { type: 'button', onclick: () => { d.open = false; does() } }, picture, name, note && el('small', { textContent: note }))
+  d.append(top, el('div', { className: 'card' }, el('p', { textContent: s.state === 'done' ? W.give_done : sleeps(s) ? W.give_limit : W.give }),
+    ...starts.map(a => { const none = out(a.key), left = least(a); return line(portraitOf({ agent: a.key, id: a.key }), a.name, none ? none.resets ? W.out + clock(none.resets) : '0%' : left !== null && `${left}%`, () => pass(s.id, a.key)) }),
+    data.agents.some(a => a.teams) && line(icon('team'), W.team_of, null, () => newTeam(s.id))))
+  return d
+}
+document.addEventListener('click', e => { for (const m of document.querySelectorAll('.menu[open]')) if (!m.contains(e.target)) m.open = false })
+
+/** The few marks that agents use most: code, bold, lists and headings. */
+function rich(text) {
+  const inline = t => t.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).filter(Boolean).map(x => x.length > 2 && x[0] === '`' ? el('code', { textContent: x.slice(1, -1) }) : x.startsWith('**') && x.length > 4 ? el('b', { textContent: x.slice(2, -2) }) : x)
+  return text.split(/(```[^\n]*\n[\s\S]*?(?:```|$))/).filter(x => x.trim()).flatMap(part => part.startsWith('```') ? [el('pre', { textContent: part.replace(/^```[^\n]*\n/, '').replace(/\n?```$/, '') })] : part.trim().split(/\n{2,}/).flatMap(block => {
+    const out_ = []
+    for (const l of block.split('\n')) {
+      const item = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(l), head = /^#{1,6}\s+(.*)$/.exec(l), last = out_.at(-1)
+      if (item) { if (last?.tagName !== 'UL') out_.push(el('ul', {})); out_.at(-1).append(el('li', {}, ...inline(item[1]))) }
+      else if (head) out_.push(el('h4', {}, ...inline(head[1])))
+      else if (last?.tagName === 'P') last.append('\n', ...inline(l)); else out_.push(Object.assign(el('p', {}, ...inline(l)), { style: 'white-space:pre-wrap' }))
+    }
+    return out_
+  }))
+}
+/** One message. A long one shows its beginning, and the rest when you want it. */
+function bubble(cls, text, most) {
+  const long = text.length > most, box = el('div', { className: 'in' }, ...rich(text)), e = el('div', { className: `word ${cls}${long ? ' long' : ''}` }, box)
+  if (long) { const m = el('button', { type: 'button', className: 'more_', textContent: W.whole_text, onclick: () => { m.textContent = e.classList.toggle('long') ? W.whole_text : W.less_text } }); e.append(m) }
+  return e
+}
 function privateChat(s) {
   const g = group(s), free = idle(s), own = s.agent === 'own' || !tool(s.agent)?.teams, asker = s.from && data.sessions.find(o => o.id === s.from && o.agent !== 'own')
-  renew('chathead', [s.id, '|', called(s), speech(s), s.chat, few(s.agent), s.used, s.model, g], () => [
-    button('back', 'link', W.all, () => { chatId = null; show() }),
-    el('h2', { textContent: called(s) }),
-    el('p', { textContent: [tool(s.agent)?.name, s.model, s.used > 500 && Math.max(1, Math.round(s.used / 1000)) + W.tokens].filter(Boolean).join(', ') }),
-    el('p', { className: `now${s.state === 'ask' ? ' ask' : ''}`, textContent: speech(s) }),
-    few(s.agent) && el('p', { textContent: few(s.agent) }), s.chat?.error && el('p', { className: 'now ask', textContent: W.bad + say(s.chat.error) }), s.chat?.note && el('p', { className: 'now ask', textContent: say(s.chat.note) }),
-    s.chat?.on && el('div', { className: 'acts' }, button('hush', 'btn soft', W.stop, () => act(() => send('hush', { session: s.id })))),
+  if (!(renaming === s.id && $('chathead').querySelector('input'))) renew('chathead', [s.id, '|', renaming, called(s), speech(s), s.chat, few(s.agent), s.used >> 10, s.model, s.cwd, s.helpers, wearOf(s), g], () => [
+    backTo(() => { chatId = null; show() }),
+    portraitOf(s),
+    el('h2', {}, renaming === s.id ? nameField(s) : Object.assign(button('name', '', called(s), () => { renaming = s.id; show(); $('chathead').querySelector('input')?.select() }), { title: W.rename })),
+    el('p', { className: `now ${['ask', '', '', 'done'][g] ?? ''}`, textContent: speech(s) + (s.helpers > 0 ? `. ${W.helpers}${s.helpers}` : '') }),
+    el('p', { title: s.cwd, textContent: [tool(s.agent)?.name, s.model, s.cwd ? s.cwd.split(/[\\/]/).pop() : s.project, s.used > 500 && Math.max(1, Math.round(s.used / 1000)) + W.tokens].filter(Boolean).join(', ') }),
+    few(s.agent) && el('p', { className: 'bad', textContent: few(s.agent) }), s.chat?.error && el('p', { className: 'bad', textContent: W.bad + say(s.chat.error) }), s.chat?.note && el('p', { className: 'bad', textContent: say(s.chat.note) }),
+    s.chat?.on && el('div', { className: 'acts' }, button('hush', 'btn soft small', W.stop, () => act(() => send('hush', { session: s.id })))),
+  ])
+  $('chathead').className = ''
+  const starts = data.agents.filter(a => a.starts), still = s.state !== 'ask' && !BUSY.includes(s.state)
+  renew('chatacts', [s.id, '|', g, own, still, s.files.length, starts.map(a => [a.key, out(a.key)?.resets])], () => [
+    !own && Object.assign(withIcon(button('go', 'btn soft small', '', () => go(s)), 'window', W.win), { title: W.go }),
+    !own && starts.length > 0 && passMenu(s, starts),
+    s.files.length > 0 && !own && Object.assign(withIcon(button('diff', 'btn soft small', '', () => changes(s)), 'diff', `${W.diff_short} ${s.files.length}`), { title: s.files.join('\n') }),
+    g !== 4 && still && !inTeam(s) && Object.assign(withIcon(button('home', 'btn soft small', '', () => home([s.id])), 'home', W.leave_short), { title: W.leave }),
   ])
   renew('talk', [s.id, '|', talk?.now, talk?.talk.length, language], () => {
     if (!talk) return []
     const parts = talk.cut ? [el('p', { className: 'none', textContent: W.beginning })] : []
     let did = []
-    const flush = () => { if (did.length) { const d = el('details', {}, el('summary', { textContent: W.actions + did.length }), ...did.map(t => el('div', { textContent: t }))); parts.push(d); did = [] } }
+    const flush = () => { if (did.length) { const d = el('details', {}, el('summary', {}, icon('did'), W.actions + did.length), ...did.map(t => el('div', { textContent: t }))); parts.push(d); did = [] } }
     for (const m of talk.talk) {
       if (m.who === 'did') { did.push(say(m.text)); continue }
       flush()
-      const you = m.who === 'user', text = plain(m.text), e = el('div', { className: `word${you ? ' you' : ''}${text.length > (you ? 500 : 1800) ? ' long' : ''}`, onclick: () => e.classList.remove('long') }, text)
-      if (!you) e.style.setProperty('--who', kind(s.agent).shirt)
-      parts.push(e)
+      const you = m.who === 'user'
+      parts.push(bubble(you ? 'you' : '', m.text.trim(), you ? 420 : 2400))
     }
     flush()
     return parts
@@ -1280,11 +1391,11 @@ function privateChat(s) {
     later.has(s.id) && `${W.later}${later.get(s.id).slice(0, 120)} `, later.has(s.id) && button('unsend', 'link', W.later_no, () => { notes_.set(s.id, later.get(s.id)); if (!$('write').children[0].value) $('write').children[0].value = later.get(s.id); later.delete(s.id); show() }),
     own ? W.no_write : later.has(s.id) ? null : s.chat?.on || BUSY.includes(s.state) ? W.its_busy : s.state === 'ask' ? W.ask_there : s.context > 80_000 ? `${W.long} ` : null,
     !own && free && s.context > 80_000 && button('fresh', 'link', W.fresh_one, () => pass(s.id, s.agent)),
-    !own && free && asker && s.reply && button('answer', 'btn soft', W.answer_to + called(asker), () => writeTo(asker, `${W.answer_from}\n\n${s.reply}`)),
+    !own && free && asker && s.reply && button('answer', 'btn soft small', W.answer_to + called(asker), () => writeTo(asker, `${W.answer_from}\n\n${s.reply}`)),
   ])
   $('write').hidden = own; $('may').hidden = own || s.agent === 'codex'
   const [text, go] = $('write').children
-  go.textContent = free || s.state === 'ask' ? W.send : W.when_free; go.disabled = s.state === 'ask'; text.placeholder = text.ariaLabel = W.write_one + called(s)
+  withIcon(go, 'send', free || s.state === 'ask' ? W.send : W.when_free); go.disabled = s.state === 'ask'; text.placeholder = text.ariaLabel = W.write_one + called(s)
   $('may').lastChild.textContent = W.may_short; $('may').title = W.may; $('may').firstChild.checked = keep.get(`may:${s.id}`) === 'yes'
 }
 async function writeTo(s, text, force) {
@@ -1305,19 +1416,20 @@ function chat() {
   $('write').hidden = false; $('may').hidden = true; $('foot').replaceChildren(); shown.foot = null; $('write').children[1].disabled = false
   const works = t.status === 'working', order = team => act(() => send(team, { id: t.id }))
   renew('chathead', [t.id, '|', standing(t), Object.values(t.roles).map(r => r.agent), t.status, data.agents.length], () => [
-    button('back', 'link', W.all, () => { teamId = null; show() }),
+    backTo(() => { teamId = null; show() }),
     el('h2', { textContent: t.task, title: t.task }),
     el('p', { textContent: Object.entries(t.roles).map(([r, x]) => `${W.roles[r]} ${tool(x.agent)?.name ?? x.agent}${x.model || x.effort ? ` (${[x.model && (tool(x.agent)?.models?.find(m => m.id === x.model)?.name ?? x.model), x.effort && W.efforts[x.effort]].filter(Boolean).join(', ')})` : ''}`).join(', ') }),
     el('p', { className: `now${['waiting', 'rounds', 'error'].includes(t.status) ? ' ask' : ''}`, textContent: standing(t) }),
-    el('div', { className: 'acts' }, works && button('stop', 'btn soft', W.stop, () => order('teamstop')),
-      ['stopped', 'error', 'rounds'].includes(t.status) && button('on', 'btn', W.go_on, () => order('teamgo')),
+    el('div', { className: 'acts' }, works && button('stop', 'btn soft small', W.stop, () => order('teamstop')),
+      ['stopped', 'error', 'rounds'].includes(t.status) && button('on', 'btn small', W.go_on, () => order('teamgo')),
       !works && button('remove', 'link', W.remove, () => { if (confirm(W.sure)) { teamId = null; order('teamremove') } })),
     t.status === 'error' && el('p', { textContent: W.instead }),
-    t.status === 'error' && el('div', { className: 'acts' }, ...data.agents.filter(a => a.teams && a.key !== t.roles[t.next].agent).map(a => button(`swap-${a.key}`, 'btn soft', a.name, () => act(() => send('teamgo', { id: t.id, swap: { role: t.next, agent: a.key } }))))),
+    t.status === 'error' && el('div', { className: 'acts' }, ...data.agents.filter(a => a.teams && a.key !== t.roles[t.next].agent).map(a => button(`swap-${a.key}`, 'btn soft small', a.name, () => act(() => send('teamgo', { id: t.id, swap: { role: t.next, agent: a.key } }))))),
   ])
+  $('chathead').className = 'crew'; $('chatacts').replaceChildren(); shown.chatacts = null
   const box = $('talk'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 40
   renew('talk', [t.id, '|', t.talk.length, works && t.next], () => [...t.talk.map(m => {
-    const you = m.who === 'you', word = [...m.text.matchAll(VERDICT)].at(-1)?.[1].toUpperCase(), e = el('div', { className: `word${you ? ' you' : ''}` }, el('b', {}, you ? W.you + (m.to ? W.only_for + (tool(t.roles[m.to]?.agent)?.name ?? '') : '') : W.roles[m.who], el('small', { textContent: ` ${you ? '' : `${tool(m.agent)?.name ?? m.agent}, `}${clock(m.at)}` })), plain(m.text.replace(VERDICT, '')),
+    const you = m.who === 'you', word = [...m.text.matchAll(VERDICT)].at(-1)?.[1].toUpperCase(), e = el('div', { className: `word${you ? ' you' : ''}` }, el('b', {}, you ? W.you + (m.to ? W.only_for + (tool(t.roles[m.to]?.agent)?.name ?? '') : '') : W.roles[m.who], el('small', { textContent: ` ${you ? '' : `${tool(m.agent)?.name ?? m.agent}, `}${clock(m.at)}` })), bubble('', m.text.replace(VERDICT, '').trim(), 2400).firstChild,
       m.who === 'checker' && word && el('b', { textContent: W.verdicts[word] }),
       m.files?.length > 0 && el('small', { className: 'end', title: m.files.join('\n'), textContent: `${W.changed}${m.files.slice(0, 6).join(', ')}${m.files.length > 6 ? ` +${m.files.length - 6}` : ''}` }))
     if (!you) e.style.setProperty('--who', kind(m.agent).shirt)
@@ -1328,7 +1440,7 @@ function chat() {
   if (to.dataset.for !== who) { to.dataset.for = who; to.replaceChildren(option('', W.to_all), ...Object.entries(t.roles).map(([r, x]) => option(r, `${W.roles[r]}: ${tool(x.agent)?.name ?? x.agent}`))); to.ariaLabel = W.to_all }
   to.hidden = Object.keys(t.roles).length < 2; to.title = W.private_note
   const [text, go] = $('write').children
-  text.placeholder = text.ariaLabel = W.write_team; go.textContent = W.send
+  text.placeholder = text.ariaLabel = W.write_team; withIcon(go, 'send', W.send)
 }
 $('write').onsubmit = e => {
   e.preventDefault()
@@ -1374,6 +1486,7 @@ function newTeam(from) {
   }
   const text = el('textarea', { className: 'short', required: true, value: s ? '' : draft.team ?? '', placeholder: W.example, oninput: () => { if (!s) draft.team = text.value; read(text.value) } }), may = el('input', { type: 'checkbox', checked: keep.get('may') === 'yes' })
   const thrift = el('input', { type: 'checkbox', checked: keep.get('thrift') !== 'no' }), warn = el('p', { className: 'bad', hidden: true }), check = () => { const o = data.sessions.find(o => o.cwd === place.value() && (BUSY.includes(o.state) || o.state === 'ask')); warn.hidden = !o; if (o) warn.textContent = W.same_folder + called(o) }
+  let roles_
   const place = folderField(s?.cwd, check)
   check()
   dialog(s ? `${W.team_of}: ${called(s)}` : W.team, form(async () => {
@@ -1382,8 +1495,11 @@ function newTeam(from) {
     keep.set('thrift', thrift.checked ? 'yes' : 'no'); chatId = null
     keep.set('roles', JSON.stringify({ ...Object.fromEntries(Object.entries(roles).map(([r, x]) => [r, x.agent])), how: roles })); keep.set('may', may.checked ? 'yes' : 'no'); draft.team = ''; teamId = d.id
     return { said: W.team_started }
-  }, W.start, field(W.team_task, text), ...place.parts, warn, el('div', { className: 'roles' }, el('span', {}), el('span', {}), el('small', { textContent: W.model }), el('small', { textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), note,
-    el('p', { className: 'small', textContent: W.team_note }), el('label', { className: 'check' }, thrift, W.thrift), el('p', { className: 'small', textContent: W.thrift_note }), el('label', { className: 'check' }, may, W.may), el('p', { className: 'small', textContent: W.may_note })))
+  }, W.start, field(W.team_task, text), ...place.parts, warn, roles_ = el('div', { className: 'roles' }, el('span', { className: 'how_' }), el('span', { className: 'how_' }), el('small', { className: 'how_', textContent: W.model }), el('small', { className: 'how_', textContent: W.thinking }), ...pickers.flatMap(([r, e, how]) => [el('b', { textContent: W.roles[r] }), e, how.model, how.effort])), note,
+    el('label', { className: 'check' }, thrift, W.thrift), el('p', { className: 'small', textContent: W.thrift_note }), el('label', { className: 'check' }, may, W.may), el('p', { className: 'small', textContent: W.may_note }), el('p', { className: 'small', textContent: W.team_note })))
+  for (const [, , how] of pickers) { how.model.classList.add('how_'); how.effort.classList.add('how_') }
+  const models = el('button', { type: 'button', className: 'link', textContent: W.pick_models, onclick: () => { roles_.classList.add('all'); models.remove() } }); models.style.margin = '-4px 0 14px'
+  roles_.after(models)
   text.focus()
 }
 
@@ -1394,38 +1510,7 @@ const home = ids => act(async () => {
   toast(W.went, () => act(() => send('home', { sessions: ids, back: true })))
 })
 
-// ---- the chosen one: what it does, what it said, and the next step that makes sense
-function one() {
-  const s = data.sessions.find(s => s.id === chosenId)
-  if (!s) return renew('one', null, () => [])
-  if (renaming === s.id && $('one').querySelector('input')) return // you are typing there
-  const g = group(s), starts = data.agents.filter(a => a.starts), own = s.agent === 'own', still = s.state !== 'ask' && !BUSY.includes(s.state)
-  // The part before | says whether it is still the same one, so that reading is not interrupted
-  renew('one', [s.id, '|', renaming, called(s), speech(s), s.title, s.reply, s.files, s.helpers, g, teamOf(s)?.status, starts.map(a => [a.key, out(a.key)?.resets]), chatId === s.id], () => [
-    el('div', {},
-      el('h2', {}, renaming === s.id ? nameField(s) : Object.assign(button('name', '', called(s), () => { renaming = s.id; show(); $('one').querySelector('input')?.select() }), { title: W.rename })),
-      el('p', { textContent: `${own ? '' : `${tool(s.agent)?.name}, `}${s.model ? `${s.model}, ` : ''}${s.cwd || s.project}` }),
-      s.title !== called(s) && el('p', { textContent: W.told + s.title }),
-      el('p', { className: 'text', textContent: plain(s.reply) || W.silent })),
-    el('div', {},
-      el('p', { className: `state ${s.state}`, textContent: speech(s) }),
-      s.state === 'ask' && !own && !s.team && el('p', { textContent: W.answer }),
-      s.helpers > 0 && el('p', { textContent: W.helpers + s.helpers }),
-      el('div', { className: 'acts' },
-        s.team && teamOf(s) && button('talk', 'btn', W.to_team, () => openTeam(s.team.id)),
-        chatId !== s.id && !teamOf(s) && button('chat', 'btn', W.write_one.replace(/[:\s]+$/, ''), () => openChat(s.id)),
-        !own && !inTeam(s) && button('go', 'btn soft', W.go, () => go(s)),
-        g !== 4 && still && !inTeam(s) && button('home', 'link', W.leave, () => home([s.id]))),
-      !own && !inTeam(s) && starts.length > 0 && el('p', { textContent: g === 2 && sleeps(s) ? W.give_limit : s.state === 'done' ? W.give_done : W.give }),
-      !own && !inTeam(s) && starts.length > 0 && el('div', { className: 'acts' }, ...starts.map(a => {
-        const b = button(`to-${a.key}`, 'btn soft', a.name, () => pass(s.id, a.key)), empty = out(a.key)
-        if (empty) b.append(el('small', { textContent: empty.resets ? W.out + clock(empty.resets) : '0%' }))
-        return b
-      }), data.agents.some(a => a.teams) && button('team', 'link', W.team_of, () => newTeam(s.id))),
-      s.files.length > 0 && el('p', { title: s.files.join('\n'), textContent: `${W.files}${s.files.length}. ${s.files.slice(-4).map(f => f.split(/[\\/]/).pop()).join(', ')}` }),
-      s.files.length > 0 && !own && button('diff', 'btn soft', W.diff, () => changes(s))),
-  ])
-}
+// ---- one agent
 function nameField(s) {
   const input = el('input', { value: s.name ?? '', maxLength: 40, placeholder: called({ ...s, name: null }), ariaLabel: W.called })
   let over = false
@@ -1470,13 +1555,14 @@ function dialog(title, ...parts) {
   const box = $('box')
   if (box.open) box.close()
   box.className = ''
-  box.replaceChildren(el('h2', { id: 'title', textContent: title }), ...parts.filter(Boolean)); box.showModal()
+  const x = el('button', { type: 'button', className: 'tool', ariaLabel: W.close, title: W.close, onclick: close }, icon('close'))
+  box.replaceChildren(el('div', { className: 'top' }, el('h2', { id: 'title', textContent: title }), x), ...parts.filter(Boolean)); box.showModal()
 }
 const close = () => $('box').close()
 const field = (label, input) => el('label', {}, label, input)
 function showCommand(command) {
   navigator.clipboard?.writeText(command).catch(() => {})
-  dialog(W.paste, el('code', { textContent: command }), el('button', { className: 'btn', textContent: W.close, onclick: close }))
+  dialog(W.paste, el('code', { className: 'line', textContent: command }), el('button', { className: 'btn', textContent: W.close, onclick: close }))
 }
 /** A form that stays open and says what is wrong when the server refuses. */
 function form(work, label, ...parts) {
@@ -1490,7 +1576,9 @@ function form(work, label, ...parts) {
   }, onkeydown: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) f.requestSubmit() } }, ...parts.filter(Boolean), bad, go, el('button', { type: 'button', className: 'link', textContent: W.cancel, onclick: close }))
   return Object.assign(f, { go, bad })
 }
-const choices = (name, options, value, change) => el('div', { className: 'kinds' }, ...options.map(([v, label, small]) => el('label', {}, el('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => change(v) }), label, small && el('small', { textContent: ` ${small}` }))))
+const choices = (name, options, value, change) => el('div', { className: 'kinds' }, ...options.map(([v, label, small]) => el('label', {}, el('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => change(v) }), name === 'tool' && portraitOf({ agent: v, id: v }), label, small && el('small', { textContent: ` ${small}` }))))
+/** What most people leave as it is. */
+const fold = (label, open, ...parts) => el('details', { className: 'fold', open }, el('summary', { textContent: label }), ...parts.filter(Boolean))
 const kinds = (value, change) => choices('tool', data.agents.filter(a => a.starts).map(a => [a.key, a.name, out(a.key) && (out(a.key).resets ? W.out + clock(out(a.key).resets) : '0%')]), value, change)
 
 /** A folder: the known ones are one click away. */
@@ -1505,7 +1593,7 @@ function folderField(first, change = () => {}) {
     try { const d = await send('folder', { from: cwd.value, words: W.choose_words }); if (d.path) { cwd.value = d.path; mark() } } catch (e) { toast(W.bad + say(e.message)) }
     pick_.disabled = false
   } })
-  pick_.append(W.choose)
+  pick_.append(icon('folder'), W.choose)
   return { value: () => cwd.value, parts: [field(W.folder, el('span', { className: 'pathline' }, cwd, !made_up && pick_)), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
 }
 /** Where the new agent lives: on the page, or in a terminal of its own. */
@@ -1527,7 +1615,7 @@ function create() {
     const d = await send('start', { agent, cwd: place.value(), text: text.value, name: name.value, ...how.value(), ...where.value() })
     where.keep(); keep.set('tool', agent); keepHow(agent, how.value()); draft.text = draft.name = ''
     return d
-  }, W.start, kinds(agent, v => { agent = v; how.set(v) }), howParts(how), field(W.task, text), ...place.parts, field(W.called, name), ...where.parts))
+  }, W.start, field(W.task, text), kinds(agent, v => { agent = v; how.set(v) }), ...place.parts, fold(W.options, false, howParts(how), field(W.called, name), ...where.parts)))
   text.focus()
 }
 /** The note is written from the log. You may change it before the next agent gets it. */
@@ -1548,7 +1636,7 @@ function pass(id, to, invite, all) {
   }
   const f = form(() => send('pass', { session: id, to, text: text.value, name: name.value, whole: whole.checked, invite: invite?.id, ...how.value(), ...where.value() }).then(d => { where.keep(); return d }), invite ? W.let_in : W.pass,
     !invite && choices('job', [['go_on', W.on], ['review', W.check]], job, v => { job = v; fill() }), warn, text,
-    el('p', { textContent: tool(to).name + W.note + (out(to) ? ` ${W.sleeps}` : few(to) && ` ${few(to)}`) }), el('label', { className: 'check' }, whole, W.whole), howParts(how), field(W.called, name), ...where.parts, invite && el('p', {}, el('button', { type: 'button', className: 'link', textContent: W.refuse, onclick: () => { close(); act(() => send('refuse', { invite: invite.id })) } })))
+    el('p', { textContent: tool(to).name + W.note + (out(to) ? ` ${W.sleeps}` : few(to) && ` ${few(to)}`) }), el('label', { className: 'check' }, whole, W.whole), fold(W.options, false, howParts(how), field(W.called, name), ...where.parts), invite && el('p', {}, el('button', { type: 'button', className: 'link', textContent: W.refuse, onclick: () => { close(); act(() => send('refuse', { invite: invite.id })) } })))
   dialog(W.title[0] + called(s) + W.title[1] + W.fresh + tool(to).name, f)
   fill()
 }
@@ -1605,7 +1693,7 @@ function help() {
 function call() {
   const now = new Map(data.sessions.map(s => [s.id, s])), asking = [...now.values()].filter(s => s.state === 'ask' && present(s))
   document.title = asking.length ? `(${asking.length}) Pixel Crew` : 'Pixel Crew'
-  icon(asking.length > 0)
+  badge(asking.length > 0)
   if (ring && before) for (const s of now.values()) {
     const old = before.get(s.id)
     if (!old || old.state === s.state) continue
@@ -1634,7 +1722,7 @@ function ding(loud) {
   }
 }
 let iconNow = null
-function icon(red) {
+function badge(red) {
   if (iconNow === red) return
   iconNow = red
   const c = el('canvas', { width: 16, height: 16 }), x = c.getContext('2d'), dot = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h) }
@@ -1672,11 +1760,9 @@ function speak() {
   W = WORDS[language]
   document.documentElement.lang = language
   canvas.setAttribute('aria-label', W.scene)
-  $('languages').replaceChildren(...[['en', 'EN', 'English'], ['uk', 'UA', 'Українська'], ['pl', 'PL', 'Polski']].map(([code, short, name]) => {
-    const b = el('button', { type: 'button', lang: code, textContent: short, title: name, ariaLabel: name, onclick: () => { language = code; keep.set('language', code); speak(); show() } })
-    b.setAttribute('aria-pressed', code === language)
-    return b
-  }))
+  $('languages').replaceChildren(...[['en', 'EN', 'English'], ['uk', 'UA', 'Українська'], ['pl', 'PL', 'Polski']].map(([code, short, name]) => el('option', { value: code, textContent: short, title: name }))); $('languages').value = language
+  $('languages').ariaLabel = 'Language'
+  $('languages').onchange = e => { language = e.target.value; keep.set('language', language); speak(); show() }
 }
 function hint(text, e) {
   const box = $('tip')

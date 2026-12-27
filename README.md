@@ -124,7 +124,7 @@ States: `think` `read` `write` `run` `ask` `done` `limit` `error` `stopped`. Tel
 
 - Tried with Claude Code 2.1, Codex 0.180 and Gemini CLI 0.74 on Linux. Teams with Antigravity follow its documentation and are not tried yet, and neither is Windows.
 - Everything stays on your computer. The page answers only on `localhost` and only with the key from the link in the terminal. Names, notes and the key are kept in `~/.pixel-crew`.
-- Codex and Antigravity show how much limit is left. Claude Code and Gemini CLI write it down only once it is used up.
+- Codex and Antigravity show how much limit is left, for the next hours and for the week, each with its own bar. Claude Code and Gemini CLI write it down only once it is used up.
 - Agents do not write down that they wait for permission. If an edit hangs for 12 seconds, the person says that he is *probably* waiting for you.
 - Someone who finished stays for half an hour and then goes home. The list keeps the last 12 hours, or as many as you set with `--hours`.
 - Up to 35 people fit into the room. The list has everyone.
