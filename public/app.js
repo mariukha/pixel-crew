@@ -12,7 +12,12 @@ async function load() {
   if (mine !== turn) return // a newer answer is on its way
   data = { teams: [], invites: [], ...next, sessions: next.sessions.map(calm_) }
   follow(); show(); post()
+  // The notch has asked for someone, and this tab was open already
+  if (wanted_ === undefined) wanted_ = data.wanted?.at ?? 0
+  else if (data.wanted && data.wanted.at > wanted_) { wanted_ = data.wanted.at; visit(data.wanted.session) }
 }
+let wanted_
+const visit = id => { if (id === 'new') create(); else { if ($('box').open) close(); openChat(id) } }
 let dressed = null
 /** The look may have been changed in the notch, or in another window. */
 function follow() {
@@ -624,7 +629,7 @@ load().then(() => {
   if (location.hash === '#still') return // for pictures
   if (!keep.get('met')) help()
   const wanted = decodeURIComponent(location.hash.slice(1)) // the notch opens the page at one agent
-  if (wanted) { history.replaceState(null, '', location.pathname); wanted === 'new' ? create() : openChat(wanted) }
+  if (wanted) { history.replaceState(null, '', location.pathname); visit(wanted) }
   setInterval(load, 1000); setInterval(() => { if (keep.get('daily') === 'yes') furnish() }, 60_000)
   let last = 0
   const frame = now => { const dt = Math.min(.1, (now - last) / 1000); if (dt >= 1 / 31) { last = now; step(dt); draw(); words() } requestAnimationFrame(frame) }

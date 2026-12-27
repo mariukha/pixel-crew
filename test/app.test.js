@@ -7,6 +7,7 @@ import test from 'node:test'
 import { atLogin, makeApp } from '../src/app.js'
 import { chooseFolder, chooser } from '../src/folder.js'
 import { serve } from '../src/server.js'
+import { showTab } from '../src/tab.js'
 
 process.env.PIXEL_CREW_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-'))
 
@@ -49,6 +50,10 @@ test('choosing a folder: what was typed is only a place to begin with, never a p
   assert.deepEqual(await r.json(), { path: '/a/shop' }); server.close()
 })
 
+test('asking for the page again: an open tab is enough, and any trouble means a new one', { skip: process.platform !== 'darwin' }, async () => {
+  const says = (e, out) => showTab(4747, (cmd, args, o, done) => { assert.equal(args.at(-1), 'http://localhost:4747/'); done(e, out) })
+  assert.deepEqual([await says(null, 'yes\n'), await says(null, 'no\n'), await says(new Error('not allowed'), '')], [true, false, false])
+})
 test('the page gets its fonts and pictures from its own server', async t => {
   const key = 'k'.repeat(32), server = await serve({ port: 0, key }); t.after(() => server.close())
   const root = `http://localhost:${server.address().port}`, cookie = (await fetch(`${root}/?key=${key}`, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0]

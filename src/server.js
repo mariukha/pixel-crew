@@ -63,7 +63,7 @@ export function serve({ port = 4747, hours, demo = false, key, watcher = new Wat
 /** The room together with the teams: who has which role, and which team waits for you. */
 function together(watcher, teams, models, talks, app) {
   const view = watcher.look(), of = new Map(view.sessions.map(s => [s.id, teams.of(s.id)]))
-  return { ...view, app: app.login ? { login: app.login() } : null, look: watcher.crew.data.look, taught: taught(), invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
+  return { ...view, wanted: app.wanted ?? null, app: app.login ? { login: app.login() } : null, look: watcher.crew.data.look, taught: taught(), invites: invites(watcher), agents: view.agents.map(a => ({ ...a, teams: canTeam(a.key), models: models.of(a.key), efforts: EFFORTS[a.key] ?? [] })), teams: teams.view(), sessions: view.sessions.map(v => {
     const full = watcher.find(v.id), s = { ...v, chat: talks.view(v.id), ...WORKS.includes(v.state) && full && talks.over(full) && { state: 'stopped', detail: '' } }, place = of.get(s.id)
     if (!place) return s
     const { team: t, role } = place, before = t.talk.findLast(m => t.roles[m.who] && m.who !== role), r = before && t.roles[before.who]

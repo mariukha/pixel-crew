@@ -7,6 +7,7 @@ import { atLogin, isApp, makeApp, showNotch } from '../src/app.js'
 import { serve } from '../src/server.js'
 import { forget, refresh, teach } from '../src/teach.js'
 import { readOther, whoIsHere } from '../src/mates.js'
+import { showTab } from '../src/tab.js'
 import { Teams } from '../src/team.js'
 import { Watcher } from '../src/watch.js'
 
@@ -85,7 +86,7 @@ else if (job === 'check') {
     // The teams end together with the room
     const end = () => { notch?.kill(); server.emit('close'); process.exit() }
     let notch
-    app.page = session => open(session ? `${url}#${encodeURIComponent(session)}` : url, true); app.quit = end; app.login = isApp ? atLogin : undefined
+    app.page = async session => { app.wanted = session ? { at: Date.now(), session } : null; if (!await showTab(server.address().port)) open(session ? `${url}#${encodeURIComponent(session)}` : url, true) }; app.quit = end; app.login = isApp ? atLogin : undefined
     for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, end)
     app.notch = job === 'notch'
     if (job !== 'notch') open(url)

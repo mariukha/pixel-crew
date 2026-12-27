@@ -61,6 +61,7 @@ export function makeApp(place = path.join(os.homedir(), 'Applications')) {
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>${version}</string>
 <key>LSUIElement</key><true/>
+<key>NSAppleEventsUsageDescription</key><string>To find the page of Pixel Crew among your open tabs, and to bring the window of an agent to the front.</string>
 </dict></plist>
 `)
   // An app does not get the paths of your terminal, so they are written down: the agents must be found

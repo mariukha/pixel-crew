@@ -26,7 +26,7 @@ If it already runs, starting it again just opens the page. To look around withou
 
 ![The room opened from the notch](notch-open.png)
 
-Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. One button opens the page, where you talk to agents and start new ones. Click a person first, and the page opens at that one. The place, costumes and pets are the same in both.
+Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. One button opens the page, or brings it forward if it is open already. There you talk to agents and start new ones. Click a person first, and the page opens at that one. The place, costumes and pets are the same in both.
 
 On a screen without a notch it hangs at the top in the middle. Nothing is compiled or downloaded. The page asks once whether to start it together with your Mac. After an update of Pixel Crew, make the app again.
 
