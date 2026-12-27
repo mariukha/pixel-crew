@@ -10,15 +10,15 @@ All of it comes from the real logs of Claude Code, Codex, Gemini CLI and Antigra
 
 ## Start
 
-You need Node 20 or newer. There is nothing to install.
+**[Look around in the browser](https://mariukha.github.io/pixel-crew/demo.html)** first, with made-up agents and nothing to install.
+
+For your own agents you need Node 20 or newer and git. One line starts it:
 
 ```
-node bin/pixel-crew.js          your agents
-node bin/pixel-crew.js --demo   made-up ones
-node bin/pixel-crew.js check    what was found, in a few lines
+npx github:mariukha/pixel-crew
 ```
 
-If it already runs, starting it again just opens the page. To look around without starting anything, open `demo.html`.
+Add `--demo` for made-up agents, or `check` to see in a few lines what was found. If it already runs, starting it again just opens the page. With a copy of this folder, write `node bin/pixel-crew.js` instead of the `npx` part.
 
 ## In the notch of a Mac
 
@@ -26,7 +26,7 @@ If it already runs, starting it again just opens the page. To look around withou
 
 ![The room opened from the notch](notch-open.png)
 
-Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. One button opens the page, or brings it forward if it is open already. There you talk to agents and start new ones. Click a person first, and the page opens at that one. The place, costumes and pets are the same in both.
+Double-click `start.command`, or run `npx github:mariukha/pixel-crew app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. One button opens the page, or brings it forward if it is open already. There you talk to agents and start new ones. Click a person first, and the page opens at that one. The place, costumes and pets are the same in both.
 
 On a screen without a notch it hangs at the top in the middle. Nothing is compiled or downloaded. The page asks once whether to start it together with your Mac. After an update of Pixel Crew, make the app again.
 
