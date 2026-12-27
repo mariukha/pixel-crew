@@ -62,7 +62,9 @@ const span = min => !min ? 'limit' : min >= 1440 ? min === 10080 ? 'week' : `${M
 
 function item(s, p) {
   if (p.type === 'message' && p.role === 'user') {
-    const text = (p.content ?? []).map(c => c.text ?? '').join('\n').trim()
+    // A picture is wrapped in marks of its own and may come before the words
+    const parts = (p.content ?? []).map(c => c.text ?? ''), picture = /^\s*(<\/?image\b[^>]*>\s*$|Codex could not read the local image at )/, words = parts.filter(t => !picture.test(t)).join('\n').trim()
+    const text = words || (parts.some(t => picture.test(t)) ? 'A picture' : '')
     if (text && !/^(<|# AGENTS\.md)/.test(text) && s.prompts.at(-1) !== text) ask(s, text)
   } else if (p.type === 'message' && p.role === 'assistant') {
     answer(s, (p.content ?? []).map(c => c.text ?? '').join('\n'))

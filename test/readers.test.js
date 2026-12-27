@@ -50,6 +50,13 @@ test('claude: the limit and when it comes back', () => {
 })
 
 const ev = (s, payload, type = 'event_msg') => ({ timestamp: at(s), type, payload })
+test('codex: a task that begins with a picture is a task too', () => {
+  const task = (...texts) => play(codex, [ev(0, { cwd: '/w/shop' }, 'session_meta'), ev(1, { type: 'message', role: 'user', content: texts.map(text => ({ text })) }, 'response_item')]).prompts
+  assert.deepEqual(task('<image name=[Image #1] path="/w/a b.png">', undefined, '</image>', 'Draw it like this'), ['Draw it like this'])
+  assert.deepEqual(task('<image name=[Image #1]>', '</image>'), ['A picture'])
+  assert.deepEqual(task('Codex could not read the local image at `-`: No such file', 'Go on'), ['Go on'])
+  assert.deepEqual(task('<environment_context>x</environment_context>'), [])
+})
 test('codex: a turn from start to end, with limits', () => {
   const lines = [
     ev(0, { cwd: '/w/shop', source: 'cli' }, 'session_meta'), ev(1, { type: 'user_message', message: 'Add search' }),
