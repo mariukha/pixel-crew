@@ -8,6 +8,7 @@ import { uncommitted } from './changes.js'
 import { inFolder, saveBrief, START, startCommand, wholeTalk, writeBrief } from './brief.js'
 import { openTerminal } from './terminal.js'
 import { clean, EFFORTS, Models } from './models.js'
+import { chooseFolder } from './folder.js'
 import { mateText } from './mates.js'
 import { settle } from './session.js'
 import { Talks } from './talks.js'
@@ -23,9 +24,9 @@ const same = (a, b) => { const [x, y] = [a, b].map(v => crypto.createHash('sha25
 const WORKS = ['think', 'read', 'write', 'run', 'ask']
 const fail = (code, text) => Object.assign(new Error(text), { code })
 
-export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }), app = {} } = {}) {
+export function serve({ port = 4747, hours, demo = false, key, watcher = new Watcher({ hours }), terminal = openTerminal, show = showWindow, window = hasWindow, choose = chooseFolder, teams = demo ? null : new Teams(), models = new Models(), talks = new Talks({ crew: watcher.crew }), app = {} } = {}) {
   if (teams) teams.left = agent => { const rows = watcher.view?.agents.find(a => a.key === agent)?.spring; return rows?.length ? Math.min(...rows.map(r => r.left)) : null }
-  const orders = actions(watcher, terminal, show, teams, talks, window, app)
+  const orders = actions(watcher, terminal, show, teams, talks, window, app, choose)
   let notchSeen = 0
   const server = http.createServer(async (req, res) => {
     const send = (code, body, type = 'application/json', more = {}) => {
@@ -77,7 +78,7 @@ function invites(watcher) {
   return view.sessions.flatMap(v => (watcher.find(v.id)?.invites ?? []).filter(i => i.at > old && !watcher.crew.data.answered[i.id]).slice(-3).map(i => ({ id: i.id, session: v.id, to: i.to, text: i.text }))).slice(0, 10)
 }
 
-function actions(watcher, terminal, show, teams, talks, window, app) {
+function actions(watcher, terminal, show, teams, talks, window, app, choose) {
   const find = id => {
     watcher.look()
     const s = watcher.find(id)
@@ -167,6 +168,8 @@ function actions(watcher, terminal, show, teams, talks, window, app) {
       if (typeof invite === 'string') watcher.crew.answered(invite)
       return done
     },
+    /** The window of the system for choosing a folder. The path is null when you closed it. */
+    async folder({ from, words }) { return { path: await choose(typeof from === 'string' ? from : '', String(words ?? 'Pixel Crew').slice(0, 80)) } },
     async start({ agent, cwd, text, name, model, effort, here, commands }) {
       known(agent)
       if (typeof text !== 'string' || !text.trim()) throw fail(400, 'Write what the agent should do')

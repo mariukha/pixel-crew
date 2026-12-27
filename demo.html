@@ -112,6 +112,7 @@ dialog.wide{width:min(900px,calc(100vw - 24px))}
 @media(max-width:940px),(max-height:560px){body{display:block;height:auto;overflow:visible;padding:12px}#top{margin-bottom:10px}#one{overflow:visible;padding-bottom:18px}#list,#talk{overflow:visible}}
 @media(max-width:620px){#one{grid-template-columns:1fr}}
 .once{padding:12px;margin-bottom:12px;background:#3a2f3f}.once p{font-size:14px;margin:4px 0 9px}.once .acts{display:flex;gap:8px}
+.pathline{display:flex;gap:8px;align-items:center}.pathline input{flex:1;min-width:0}.pathline .btn{flex:none}
 </style>
 </head>
 <body>
@@ -144,7 +145,7 @@ const WORDS = {
     hover: "I am here. Move the mouse to me", login_ask: "Start me together with the Mac?", yes: "Yes", no: "No", login: "Pixel Crew and the start of your Mac:", login_on: "start together", login_off: "do not start together", login_yes: "It will start together with the Mac.", login_no: "It will not start by itself.",
     teach_ask: "Teach your agents to work together?", teach_more: "They will see who does what, read each other's work and call each other. A small file, no limits used.", quit_busy: "Agents still work here. Quitting stops them.",
     
-    login_more: "You can change it later in Help.",
+    choose: "Choose…", choose_words: "Where should the agent work?", login_more: "You can change it later in Help.",
   },
   uk: {
     create: 'Новий агент', tool: 'Інструмент', folder: 'Папка', task: 'Що зробити?', called: 'Ім’я, якщо хочеш', start: 'Запустити', leave: 'Відпустити додому', helpers: 'Помічників: ', more: ' ще не в кімнаті',
@@ -163,7 +164,7 @@ const WORDS = {
     hover: "Я тут. Наведи на мене мишку", login_ask: "Вмикати мене разом із Mac?", yes: "Так", no: "Ні", login: "Запуск разом із Mac:", login_on: "вмикати", login_off: "більше не вмикати", login_yes: "Вмикатиметься разом із Mac.", login_no: "Саме не вмикатиметься.",
     teach_ask: "Навчити агентів працювати разом?", teach_more: "Вони бачитимуть, хто що робить, читатимуть роботу одне одного й кликатимуть нових. Це маленький файл, ліміти не йдуть.", quit_busy: "Тут ще працюють агенти. Вихід їх зупинить.",
     
-    login_more: "Потім це можна змінити в Довідці.",
+    choose: "Вибрати…", choose_words: "У якій папці працювати агентові?", login_more: "Потім це можна змінити в Довідці.",
   },
   pl: {
     create: 'Nowy agent', tool: 'Narzędzie', folder: 'Folder', task: 'Co ma zrobić?', called: 'Imię, jeśli chcesz', start: 'Uruchom', leave: 'Wyślij do domu', helpers: 'Pomocnicy: ', more: ' więcej nie ma w pokoju',
@@ -182,7 +183,7 @@ const WORDS = {
     hover: "Tu jestem. Najedź na mnie myszką", login_ask: "Uruchamiać mnie razem z Makiem?", yes: "Tak", no: "Nie", login: "Start razem z Makiem:", login_on: "uruchamiaj", login_off: "już nie uruchamiaj", login_yes: "Uruchomi się razem z Makiem.", login_no: "Nie uruchomi się samo.",
     teach_ask: "Nauczyć agentów pracować razem?", teach_more: "Zobaczą, kto co robi, przeczytają pracę innych i wezwą nowych. To mały plik, limity nie są zużywane.", quit_busy: "Agenci jeszcze tu pracują. Wyjście ich zatrzyma.",
     
-    login_more: "Później zmienisz to w Pomocy.",
+    choose: "Wybierz…", choose_words: "W którym folderze ma pracować agent?", login_more: "Później zmienisz to w Pomocy.",
   },
 }
 /** Finds who should do what in words like "Claude, write the code, and Gemini, check it". */
@@ -209,7 +210,7 @@ function callIn(text) {
   return text.length < 160 && to && /створи|поклич|виклич|запусти|create|\bcall\b|\bstart\b|stw[oó]rz|zawo[łl]aj|wezwij|uruchom/.test(low) && /переда|нового|агент|hand|pass|give|agent|przeka/.test(low) ? to : null
 }
 const PHRASES = [
- 
+  [/^This computer has no window.*/, { uk: 'тут немає вікна для вибору папки, впиши її вручну', pl: 'tu nie ma okna wyboru folderu, wpisz go ręcznie' }],
   [/^Only (\d+)% of the limit is left for (.+)$/, { uk: 'у $2 лишилось $1% ліміту. «Продовжити» працюватиме далі попри це', pl: '$2 ma jeszcze $1% limitu. „Kontynuuj” będzie działać mimo to' }],
   [/^It is at work\. Write when.*/, { uk: 'він працює, напиши, коли закінчить', pl: 'pracuje, napisz, gdy skończy' }], [/^It was not allowed to use: /, { uk: 'Не мав дозволу: ', pl: 'Nie miał pozwolenia: ' }], [/^Calling another agent$/, { uk: 'Кличу іншого агента', pl: 'Wzywam innego agenta' }],
   [/^Another team works in this folder now$/, { uk: 'у цій папці зараз працює інша команда', pl: 'w tym folderze pracuje teraz inny zespół' }], [/^Stop the team first$/, { uk: 'спершу зупини команду', pl: 'najpierw zatrzymaj zespół' }], [/^It works in a team now.*/, { uk: 'він зараз працює в команді, спершу зупини її', pl: 'pracuje teraz w zespole, najpierw go zatrzymaj' }],
@@ -1499,7 +1500,13 @@ function folderField(first, change = () => {}) {
   const chips = folders.map(f => el('button', { type: 'button', title: f, textContent: f.split(/[\\/]/).filter(Boolean).pop() ?? f, onclick: () => { cwd.value = f; mark() } }))
   const mark = () => { chips.forEach((c, i) => c.setAttribute('aria-pressed', cwd.value === folders[i])); change() }
   chips.forEach((c, i) => c.setAttribute('aria-pressed', !i))
-  return { value: () => cwd.value, parts: [field(W.folder, cwd), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
+  const pick_ = el('button', { type: 'button', className: 'btn soft choose', onclick: async () => {
+    pick_.disabled = true
+    try { const d = await send('folder', { from: cwd.value, words: W.choose_words }); if (d.path) { cwd.value = d.path; mark() } } catch (e) { toast(W.bad + say(e.message)) }
+    pick_.disabled = false
+  } })
+  pick_.append(W.choose)
+  return { value: () => cwd.value, parts: [field(W.folder, el('span', { className: 'pathline' }, cwd, !made_up && pick_)), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
 }
 /** Where the new agent lives: on the page, or in a terminal of its own. */
 function placeField() {

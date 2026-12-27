@@ -402,7 +402,13 @@ function folderField(first, change = () => {}) {
   const chips = folders.map(f => el('button', { type: 'button', title: f, textContent: f.split(/[\\/]/).filter(Boolean).pop() ?? f, onclick: () => { cwd.value = f; mark() } }))
   const mark = () => { chips.forEach((c, i) => c.setAttribute('aria-pressed', cwd.value === folders[i])); change() }
   chips.forEach((c, i) => c.setAttribute('aria-pressed', !i))
-  return { value: () => cwd.value, parts: [field(W.folder, cwd), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
+  const pick_ = el('button', { type: 'button', className: 'btn soft choose', onclick: async () => {
+    pick_.disabled = true
+    try { const d = await send('folder', { from: cwd.value, words: W.choose_words }); if (d.path) { cwd.value = d.path; mark() } } catch (e) { toast(W.bad + say(e.message)) }
+    pick_.disabled = false
+  } })
+  pick_.append(W.choose)
+  return { value: () => cwd.value, parts: [field(W.folder, el('span', { className: 'pathline' }, cwd, !made_up && pick_)), chips.length > 1 && el('div', { className: 'folders' }, ...chips)] }
 }
 /** Where the new agent lives: on the page, or in a terminal of its own. */
 function placeField() {

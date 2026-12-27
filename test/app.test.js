@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { atLogin, makeApp } from '../src/app.js'
+import { chooseFolder, chooser } from '../src/folder.js'
 import { serve } from '../src/server.js'
 
 process.env.PIXEL_CREW_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-'))
@@ -34,4 +35,16 @@ test('the notch: its own page with the size of the notch, a shared look, and the
   assert.equal((await (await fetch(`${root}/api/state`, { headers: { cookie } })).json()).look.place, 'moon')
   await post('page'); await post('quit'); await new Promise(ok => setTimeout(ok, 200))
   assert.deepEqual([page, quit], [1, 1])
+})
+
+test('choosing a folder: what was typed is only a place to begin with, never a part of the script', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick ')), evil = '" & (do shell script "x") & "'
+  const [, args] = chooser(evil, 'Where?', 'darwin'); assert.deepEqual(args.slice(-2), [evil, 'Where?']); assert.ok(args.slice(0, -2).every(a => !a.includes('shell')))
+  const asked = [], run = answer => (bin, a, o, done) => { asked.push(o.env.CREW_FROM); setImmediate(() => done(answer ? null : { code: 1 }, answer)); return { kill() {} } }
+  assert.equal(await chooseFolder(path.join(dir, 'not', 'there'), 'x', run('/a b/shop/\n')), '/a b/shop')
+  assert.equal(await chooseFolder('~', 'x', run('')), null)
+  assert.deepEqual(asked, [dir, os.homedir()])
+  const server = await serve({ port: 0, choose: async from => `${from}/shop` }), root = `http://localhost:${server.address().port}`
+  const r = await fetch(`${root}/api/folder`, { method: 'POST', headers: { origin: root, 'content-type': 'application/json' }, body: '{"from":"/a"}' })
+  assert.deepEqual(await r.json(), { path: '/a/shop' }); server.close()
 })

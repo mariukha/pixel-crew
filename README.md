@@ -35,7 +35,7 @@ On a screen without a notch it hangs at the top in the middle. Nothing is compil
 - **See who needs you.** They come first in the list. Turn on *Call me* to hear a sound and get a notification.
 - **Talk to one agent.** Click a person to read its whole talk and write to it. See below.
 - **Go to an agent.** One button brings its window to the front, or opens the session in a new terminal if it has none. Bringing a window forward works on macOS. The first time, the system asks for permission.
-- **Start a new agent.** Press N, write the task, choose the tool and the folder. You talk to it on the page, or in a terminal if you like that more.
+- **Start a new agent.** Press N, write the task, choose the tool and pick the folder. You talk to it on the page, or in a terminal if you like that more.
 - **Make a team.** One agent builds, another checks, and a third may plan before them. See below.
 - **Pass the work on.** Drag the sheet to another person. A new agent of that kind starts with a note made from the log and from git, and goes on with the work or only checks it.
 - **Keep order.** Give names by clicking on them, and send home those who have finished.
