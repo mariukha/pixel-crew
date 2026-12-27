@@ -73,9 +73,11 @@ function list(order) {
   const found = order.filter(s => !search || [called(s), s.title, s.project, tool(s.agent)?.name].join(' ').toLowerCase().includes(search))
   const crews = data.teams.filter(t => !search || t.task.toLowerCase().includes(search)).map(t => [t.id, t.task.replace(/\s+/g, ' ').slice(0, 120), standing(t), t.status === 'waiting' ? ' ask' : '', t.cwd.split(/[\\/]/).pop()])
   const door = data.invites.map(i => [i.id, called(data.sessions.find(s => s.id === i.session)) + W.asks, `${tool(i.to)?.name ?? i.to}: ${i.text.slice(0, 90)}`])
+  // Asked once, when the program lives in the notch
+  const once_ = !data.app || made_up ? null : data.app.login === null ? 'login' : !data.taught && keep.get('teach') !== 'no' ? 'teach' : null
   const rows = found.map(s => [s.id, group(s), called(s), group(s) >= 3 ? called(s) === s.title ? s.project : s.title : speech(s), group(s) >= 3 ? since(s.updated) : spent(Date.now() - s.turn), s.agent, s.state])
   const over = order.filter(present).length - MOST
-  renew('list', [door, crews, rows, chosenId, homes, over, search], () => {
+  renew('list', [once_, door, crews, rows, chosenId, homes, over, search], () => {
     const parts = [0, 1, 2, 3, 4].flatMap(g => {
       const mine = rows.filter(r => r[1] === g), open = g < 4 || homes || search
       if (!mine.length) return []
@@ -92,6 +94,9 @@ function list(order) {
       const b = button(`team:${id}`, `row${ask}`, '', () => openTeam(id)); b.append(dot, el('b', { textContent: name }), el('em', { textContent: where }), el('span', { textContent: text }))
       return b
     })))
+    if (once_) parts.unshift(el('div', { className: 'once' }, el('b', { textContent: W[`${once_}_ask`] }), el('p', { textContent: W[`${once_}_more`] }), el('div', { className: 'acts' }, ...[[W.yes, true], [W.no, false]].map(([t, yes]) => button(`once:${yes}`, yes ? 'btn small' : 'btn soft small', t, () => act(async () => {
+      if (once_ === 'login') await send('login', { yes }); else if (yes) { await send('teach', { yes }); toast(W.taught) } else keep.set('teach', 'no')
+    }))))))
     if (door.length) parts.unshift(el('div', {}, el('h2', { textContent: `${W.invites} (${door.length})` }), ...door.map(([id, name, text]) => {
       const b = button(`door:${id}`, 'row ask', '', () => letIn(id)); b.append(el('i', {}), el('b', { textContent: name }), el('em', {}), el('span', { textContent: text }))
       return b

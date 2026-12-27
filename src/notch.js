@@ -6,15 +6,8 @@ ObjC.import('AppKit'); ObjC.import('WebKit')
 function run([always]) { // `always` keeps it open, to look at it
   // Not on the command line, where other people who use this computer could read its key
   const address = ObjC.unwrap($.NSProcessInfo.processInfo.environment.objectForKey('PIXEL_CREW_ADDRESS'))
-  const app = $.NSApplication.sharedApplication, W = 700, H = 660
+  const app = $.NSApplication.sharedApplication, W = 700, H = 440
   app.setActivationPolicy(1) // no icon in the Dock
-  ObjC.registerSubclass({ name: 'CrewPanel', superclass: 'NSPanel', methods: { canBecomeKeyWindow: { types: ['bool', []], implementation: () => true } } })
-
-  // Without this menu the keys for copying and pasting do nothing
-  const bar = $.NSMenu.alloc.init, item = $.NSMenuItem.alloc.init, edit = $.NSMenu.alloc.initWithTitle('Edit')
-  for (const [title, does, key] of [['Undo', 'undo:', 'z'], ['Cut', 'cut:', 'x'], ['Copy', 'copy:', 'c'], ['Paste', 'paste:', 'v'], ['Select All', 'selectAll:', 'a']]) edit.addItemWithTitleActionKeyEquivalent(title, does, key)
-  item.setSubmenu(edit); bar.addItem(item); app.setMainMenu(bar)
-
   /** The screen with a notch, or else the main one. */
   const find = () => {
     const all = $.NSScreen.screens, list = []
@@ -26,7 +19,7 @@ function run([always]) { // `always` keeps it open, to look at it
   }
   let at = find()
   const box = () => $.NSMakeRect(at.x - W / 2, at.y - H, W, H)
-  const panel = $.CrewPanel.alloc.initWithContentRectStyleMaskBackingDefer(box(), 128, 2, false) // 128: does not take the focus from your program
+  const panel = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(box(), 128, 2, false) // 128: does not take the focus from your program
   panel.setLevel(27); panel.setCollectionBehavior(1 | 16 | 64 | 256) // over the menu bar, on every desktop
   panel.setOpaque(false); panel.setBackgroundColor($.NSColor.clearColor); panel.setHasShadow(false)
   panel.setHidesOnDeactivate(false); panel.setIgnoresMouseEvents(true); panel.setReleasedWhenClosed(false); panel.setAcceptsMouseMovedEvents(true)
@@ -52,9 +45,7 @@ function run([always]) { // `always` keeps it open, to look at it
       panel.orderFrontRegardless
     }
     const w = (page.w || 120) / 2 + (open ? 14 : 0), h = (page.h || at.nh) + (open ? 14 : 0)
-    const over = always || Math.abs(m.x - at.x) <= w && m.y >= at.y - h && m.y <= at.y + 1, pressed = $.NSEvent.pressedMouseButtons > 0
-    // While you are writing it stays open, until you click somewhere else
-    const want = over || (open && page.hold && !pressed)
+    const want = Boolean(always) || (Math.abs(m.x - at.x) <= w && m.y >= at.y - h && m.y <= at.y + 1)
     if (want === open) { since = 0; return }
     if (++since < (open ? 4 : 2)) return
     open = want; since = 0

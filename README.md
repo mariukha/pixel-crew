@@ -24,11 +24,11 @@ If it already runs, starting it again just opens the page. To look around withou
 
 ![Three agents in the notch, and one of them waits for an answer](notch.png)
 
-![The room opened from the notch, with a row of agents and a talk with one of them](notch-open.png)
+![The room opened from the notch](notch-open.png)
 
-Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. Pick an agent from the row below it, read the talk and answer. *Look* changes the place, costumes and pets, and the page shows the same a second later. On a screen without a notch it hangs at the top in the middle.
+Double-click `start.command`, or run `node bin/pixel-crew.js app`. It makes a small app in your Applications folder and opens it. The app lives in the notch: it shows who is at work and how many wait for you. When someone needs you, a line comes out of it. Move the mouse there, and the whole room opens. One button opens the page, where you talk to agents and start new ones. Click a person first, and the page opens at that one. The place, costumes and pets are the same in both.
 
-Nothing is compiled or downloaded. It asks once whether to start together with your Mac. A message to an agent at work goes out when it has finished. After an update of Pixel Crew, make the app again.
+On a screen without a notch it hangs at the top in the middle. Nothing is compiled or downloaded. The page asks once whether to start it together with your Mac. After an update of Pixel Crew, make the app again.
 
 ## What you can do
 
@@ -90,7 +90,7 @@ pixel-crew read <name>     what another one was asked, said and changed
 pixel-crew invite <tool>   ask you to let a new one in
 ```
 
-The app in the notch asks once whether to teach them. Otherwise use the link in *Help*, or `node bin/pixel-crew.js teach`. It puts one small file into the skills folder of Claude Code, Codex, Gemini CLI and Antigravity, those that you use, and `forget` removes it.
+The page asks once whether to teach them. Otherwise use the link in *Help*, or `node bin/pixel-crew.js teach`. It puts one small file into the skills folder of Claude Code, Codex, Gemini CLI and Antigravity, those that you use, and `forget` removes it.
 
 It is a skill and not an MCP server on purpose. The tools of a server are described in every talk and use your limits all the time. A skill adds two lines, and the rest is read only when it is needed. No agent waits for another or asks again and again.
 

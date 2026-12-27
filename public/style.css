@@ -103,3 +103,4 @@ dialog.wide{width:min(900px,calc(100vw - 24px))}
 #toast .link{color:#a3281c;font-weight:600;white-space:nowrap}
 @media(max-width:940px),(max-height:560px){body{display:block;height:auto;overflow:visible;padding:12px}#top{margin-bottom:10px}#one{overflow:visible;padding-bottom:18px}#list,#talk{overflow:visible}}
 @media(max-width:620px){#one{grid-template-columns:1fr}}
+.once{padding:12px;margin-bottom:12px;background:#3a2f3f}.once p{font-size:14px;margin:4px 0 9px}.once .acts{display:flex;gap:8px}
