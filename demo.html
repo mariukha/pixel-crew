@@ -694,6 +694,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), w, h) }
 const glow = (x, y, r, k, a) => {
   const q = g.createRadialGradient(x, y, 0, x, y, r)
+  if (k.length === 4) k = '#' + [...k.slice(1)].map(c => c + c).join('') // #fff
   q.addColorStop(0, k); q.addColorStop(1, k + '00')
   g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1
 }
